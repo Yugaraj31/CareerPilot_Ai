@@ -1,0 +1,6 @@
+ASPNETCORE_ENVIRONMENT=Development
+ConnectionStrings__DefaultConnection=Server=localhost;Port=3306;Database=careerpilot_db;User=root;Password=Yuga@3110;CharSet=utf8mb4;
+AI__Provider=Ollama
+AI__OllamaBaseUrl=http://localhost:11434
+AI__OllamaModel=qwen2.5:1.5b
+AI__TimeoutSeconds=60

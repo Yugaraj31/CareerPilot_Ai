@@ -8,5 +8,8 @@ public sealed record HealthResponseDto(
     string Status,
     string Service,
     string Environment,
+    string DatabaseStatus,
+    string AIProvider,
+    string AIStatus,
     DateTime TimestampUtc
     );

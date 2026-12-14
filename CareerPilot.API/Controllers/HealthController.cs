@@ -1,5 +1,8 @@
-﻿using CareerPilot.Application.DTOs;
+﻿using CareerPilot.Application.Common.Options;
+using CareerPilot.Application.DTOs;
+using CareerPilot.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace CareerPilot.API.Controllers;
 
@@ -8,22 +11,55 @@ namespace CareerPilot.API.Controllers;
 public class HealthController : ControllerBase
 {
     private readonly IHostEnvironment _environment;
+    private readonly ISystemHealthService _healthService;
+    private readonly IAIProvider _aiProvider;
+    private readonly AIOptions _aiOptions;
 
-    public HealthController(IHostEnvironment environment)
+    public HealthController(
+        IHostEnvironment environment,
+        ISystemHealthService healthService,
+        IAIProvider aiProvider,
+        IOptions<AIOptions> aiOptions)
     {
         _environment = environment;
+        _healthService = healthService;
+        _aiProvider = aiProvider;
+        _aiOptions = aiOptions.Value;
     }
 
     [HttpGet]
     [ProducesResponseType(typeof(HealthResponseDto), StatusCodes.Status200OK)]
-    public ActionResult<HealthResponseDto> Get()
+    public async Task<ActionResult<HealthResponseDto>> Get(CancellationToken cancellationToken)
     {
-        var response = new HealthResponseDto(
-            Status: "Healthy",
-            Service: "CareerPilot.API",
-            Environment: _environment.EnvironmentName,
-            TimestampUtc: DateTime.UtcNow);
+        var response = await _healthService.CheckHealthAsync(
+            _environment.EnvironmentName,
+            cancellationToken);
 
         return Ok(response);
+    }
+
+    [HttpPost("ai-ping")]
+    [ProducesResponseType(typeof(AIPingResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<AIPingResponseDto>> PingAI(
+        [FromBody] AIPingRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var reply = await _aiProvider.GenerateAsync(request.Prompt, cancellationToken);
+            return Ok(new AIPingResponseDto(
+                Provider: _aiOptions.Provider,
+                Model: _aiOptions.OllamaModel,
+                Response: reply,
+                TimestampUtc: DateTime.UtcNow));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Problem(
+                title: "Local AI Unavailable",
+                detail: ex.Message,
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
     }
 }
