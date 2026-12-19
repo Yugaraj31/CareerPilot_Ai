@@ -1,47 +1,78 @@
+using CareerPilot.API.Middleware;
 using CareerPilot.Infrastructure;
+using CareerPilot.Infrastructure.Persistence;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>() ?? [];
-
-builder.Services.AddCors(options =>
+try
 {
-    options.AddPolicy("FrontendPolicy", policy =>
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.Services.AddSerilog((services, lc) => lc
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext());
+
+    var allowedOrigins = builder.Configuration
+        .GetSection("Cors:AllowedOrigins")
+        .Get<string[]>() ?? [];
+
+    builder.Services.AddCors(options =>
     {
-        if (allowedOrigins.Length > 0)
+        options.AddPolicy("FrontendPolicy", policy =>
         {
-            policy.WithOrigins(allowedOrigins)
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        }
+            if (allowedOrigins.Length > 0)
+            {
+                policy.WithOrigins(allowedOrigins)
+                      .AllowAnyHeader()
+                      .AllowAnyMethod();
+            }
+        });
     });
-});
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddControllers();
+    builder.Services.AddOpenApi();
+    builder.Services.AddProblemDetails();
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddInfrastructure(builder.Configuration);
 
-var app = builder.Build();
+    var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.UseSwaggerUI(options =>
+    await IdentitySeeder.SeedRolesAsync(app.Services);
+
+    app.UseExceptionHandler();
+    app.UseSerilogRequestLogging();
+
+    if (app.Environment.IsDevelopment())
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "CareerPilot AI API v1");
-    });
+        app.MapOpenApi();
+        app.UseSwaggerUI(options =>
+        {
+            options.SwaggerEndpoint("/openapi/v1.json", "CareerPilot AI API v1");
+        });
+    }
+    else
+    {
+        app.UseHttpsRedirection();
+    }
+
+    app.UseCors("FrontendPolicy");
+    app.UseAuthorization();
+    app.MapControllers();
+
+    app.Run();
 }
-else
+catch (Exception ex) when (ex is not HostAbortedException)
 {
-    app.UseHttpsRedirection();
+    Log.Fatal(ex, "CareerPilot.API terminated unexpectedly.");
+    throw;
 }
-
-app.UseCors("FrontendPolicy");
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
+finally
+{
+    Log.CloseAndFlush();
+}
 
 public partial class Program;

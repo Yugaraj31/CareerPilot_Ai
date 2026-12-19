@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using CareerPilot.Application.Common.Options;
+﻿using CareerPilot.Application.Common.Options;
 using CareerPilot.Application.Interfaces;
 using CareerPilot.Infrastructure.AI;
+using CareerPilot.Infrastructure.Identity;
 using CareerPilot.Infrastructure.Persistence;
 using CareerPilot.Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +26,24 @@ public static class DependencyInjection
 
         services.AddDbContext<CareerPilotDbContext>(options =>
             options.UseMySQL(connectionString));
+
+        services.AddDataProtection();
+
+        services
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<CareerPilotDbContext>()
+            .AddDefaultTokenProviders();
 
         services.Configure<AIOptions>(configuration.GetSection(AIOptions.SectionName));
         var aiOptions = configuration.GetSection(AIOptions.SectionName).Get<AIOptions>() ?? new AIOptions();
