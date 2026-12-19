@@ -1,4 +1,6 @@
 using CareerPilot.API.Middleware;
+using CareerPilot.API.OpenApi;
+using CareerPilot.Application;
 using CareerPilot.Infrastructure;
 using CareerPilot.Infrastructure.Persistence;
 using Serilog;
@@ -34,9 +36,14 @@ try
     });
 
     builder.Services.AddControllers();
-    builder.Services.AddOpenApi();
+    builder.Services.AddOpenApi(options =>
+    {
+        options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    });
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+    builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
 
     var app = builder.Build();
@@ -60,6 +67,7 @@ try
     }
 
     app.UseCors("FrontendPolicy");
+    app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
 
