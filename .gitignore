@@ -489,3 +489,7 @@ dist/
 *.env.production
 TestResults/
 
+
+# Uploaded resume files (never commit private resumes)
+Storage/
+

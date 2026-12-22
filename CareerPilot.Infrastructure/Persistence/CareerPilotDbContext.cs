@@ -22,6 +22,10 @@ public class CareerPilotDbContext
     public DbSet<CandidateExperience> CandidateExperiences => Set<CandidateExperience>();
     public DbSet<CandidateEducation> CandidateEducation => Set<CandidateEducation>();
     public DbSet<CandidateCertification> CandidateCertifications => Set<CandidateCertification>();
+    public DbSet<Resume> Resumes => Set<Resume>();
+    public DbSet<ResumeVersion> ResumeVersions => Set<ResumeVersion>();
+    public DbSet<ResumeSkill> ResumeSkills => Set<ResumeSkill>();
+    public DbSet<ResumeAnalysis> ResumeAnalysis => Set<ResumeAnalysis>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -190,6 +194,66 @@ public class CareerPilotDbContext
             entity.HasOne(c => c.CandidateProfile)
                   .WithMany(cp => cp.Certifications)
                   .HasForeignKey(c => c.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Resume>(entity =>
+        {
+            entity.ToTable("Resumes");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Title).HasMaxLength(150).IsRequired();
+            entity.Property(r => r.OriginalFileName).HasMaxLength(255).IsRequired();
+            entity.Property(r => r.StoredFilePath).HasMaxLength(300).IsRequired();
+            entity.Property(r => r.ContentType).HasMaxLength(120).IsRequired();
+            entity.Property(r => r.ExtractedText).IsRequired();
+            entity.HasIndex(r => r.CandidateProfileId);
+
+            entity.HasOne(r => r.CandidateProfile)
+                  .WithMany()
+                  .HasForeignKey(r => r.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ResumeVersion>(entity =>
+        {
+            entity.ToTable("ResumeVersions");
+            entity.HasKey(v => v.Id);
+            entity.Property(v => v.VersionLabel).HasMaxLength(150).IsRequired();
+            entity.Property(v => v.ContentText).IsRequired();
+            entity.HasIndex(v => new { v.ResumeId, v.VersionNumber }).IsUnique();
+
+            entity.HasOne(v => v.Resume)
+                  .WithMany(r => r.Versions)
+                  .HasForeignKey(v => v.ResumeId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ResumeSkill>(entity =>
+        {
+            entity.ToTable("ResumeSkills");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.SkillName).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.Category).HasMaxLength(80);
+            entity.HasIndex(s => new { s.ResumeId, s.SkillName }).IsUnique();
+
+            entity.HasOne(s => s.Resume)
+                  .WithMany(r => r.Skills)
+                  .HasForeignKey(s => s.ResumeId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ResumeAnalysis>(entity =>
+        {
+            entity.ToTable("ResumeAnalysis");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Summary).HasMaxLength(2000).IsRequired();
+            entity.Property(a => a.ExperienceSummary).HasMaxLength(2000);
+            entity.Property(a => a.EducationSummary).HasMaxLength(1000);
+            entity.HasIndex(a => a.ResumeId).IsUnique();
+
+            entity.HasOne(a => a.Resume)
+                  .WithOne(r => r.Analysis)
+                  .HasForeignKey<ResumeAnalysis>(a => a.ResumeId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

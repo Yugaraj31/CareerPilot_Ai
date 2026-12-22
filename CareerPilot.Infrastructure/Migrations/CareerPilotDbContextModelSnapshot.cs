@@ -303,6 +303,185 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("CandidateSkills", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.Resume", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("CandidateProfileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ExtractedText")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("StoredFilePath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateProfileId");
+
+                    b.ToTable("Resumes", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeAnalysis", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("AnalyzedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("EducationSummary")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("ExperienceSummary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("MissingInformationJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("OverallScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProjectsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("ResumeId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("SuggestionsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("UsedAI")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResumeId")
+                        .IsUnique();
+
+                    b.ToTable("ResumeAnalysis", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("ResumeId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("SkillName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResumeId", "SkillName")
+                        .IsUnique();
+
+                    b.ToTable("ResumeSkills", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ContentText")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsOriginal")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("ResumeId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResumeId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("ResumeVersions", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -617,6 +796,50 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("CandidateProfile");
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.Resume", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.CandidateProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CandidateProfile");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeAnalysis", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.Resume", "Resume")
+                        .WithOne("Analysis")
+                        .HasForeignKey("CareerPilot.Domain.Entities.ResumeAnalysis", "ResumeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Resume");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeSkill", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.Resume", "Resume")
+                        .WithMany("Skills")
+                        .HasForeignKey("ResumeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Resume");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeVersion", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.Resume", "Resume")
+                        .WithMany("Versions")
+                        .HasForeignKey("ResumeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Resume");
+                });
+
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.RefreshToken", b =>
                 {
                     b.HasOne("CareerPilot.Infrastructure.Identity.ApplicationUser", "User")
@@ -690,6 +913,15 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("Preferences");
 
                     b.Navigation("Skills");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.Resume", b =>
+                {
+                    b.Navigation("Analysis");
+
+                    b.Navigation("Skills");
+
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.ApplicationUser", b =>
