@@ -99,6 +99,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<ISystemHealthService, SystemHealthService>();
+        services.AddScoped<ICandidateProfileService, CandidateProfileService>();
 
         return services;
     }
