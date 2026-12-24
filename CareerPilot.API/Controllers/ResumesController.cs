@@ -13,10 +13,14 @@ namespace CareerPilot.API.Controllers;
 public class ResumesController : ControllerBase
 {
     private readonly IResumeService _resumeService;
+    private readonly IResumeTailoringService _tailoringService;
 
-    public ResumesController(IResumeService resumeService)
+    public ResumesController(
+        IResumeService resumeService,
+        IResumeTailoringService tailoringService)
     {
         _resumeService = resumeService;
+        _tailoringService = tailoringService;
     }
 
     [HttpPost("upload")]
@@ -68,5 +72,80 @@ public class ResumesController : ControllerBase
     {
         await _resumeService.DeleteAsync(User.GetRequiredUserId(), resumeId, cancellationToken);
         return NoContent();
+    }
+
+    [HttpPost("{resumeId:guid}/tailor")]
+    [ProducesResponseType(typeof(ResumeVersionDetailDto), StatusCodes.Status201Created)]
+    public async Task<ActionResult<ResumeVersionDetailDto>> TailorForJob(
+        Guid resumeId,
+        [FromBody] TailorResumeRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var version = await _tailoringService.TailorForJobAsync(User.GetRequiredUserId(), resumeId, request, cancellationToken);
+        return CreatedAtAction(nameof(GetVersion), new { resumeId, versionId = version.Id }, version);
+    }
+
+    [HttpGet("{resumeId:guid}/versions")]
+    [ProducesResponseType(typeof(IReadOnlyList<ResumeVersionSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<ResumeVersionSummaryDto>>> ListVersions(
+        Guid resumeId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _tailoringService.ListVersionsAsync(User.GetRequiredUserId(), resumeId, cancellationToken));
+    }
+
+    [HttpGet("{resumeId:guid}/versions/{versionId:guid}")]
+    [ProducesResponseType(typeof(ResumeVersionDetailDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ResumeVersionDetailDto>> GetVersion(
+        Guid resumeId,
+        Guid versionId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _tailoringService.GetVersionAsync(User.GetRequiredUserId(), resumeId, versionId, cancellationToken));
+    }
+
+    [HttpPut("{resumeId:guid}/versions/{versionId:guid}")]
+    [ProducesResponseType(typeof(ResumeVersionDetailDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ResumeVersionDetailDto>> UpdateVersion(
+        Guid resumeId,
+        Guid versionId,
+        [FromBody] UpdateResumeVersionRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _tailoringService.UpdateVersionAsync(User.GetRequiredUserId(), resumeId, versionId, request, cancellationToken));
+    }
+
+    [HttpGet("{resumeId:guid}/versions/{versionId:guid}/export/pdf")]
+    public async Task<IActionResult> ExportPdf(
+        Guid resumeId,
+        Guid versionId,
+        [FromQuery] bool includeCoverLetter = false,
+        CancellationToken cancellationToken = default)
+    {
+        var exported = await _tailoringService.ExportVersionPdfAsync(
+            User.GetRequiredUserId(),
+            resumeId,
+            versionId,
+            includeCoverLetter,
+            cancellationToken);
+
+        return File(exported.Content, exported.ContentType, exported.FileName);
+    }
+
+    [HttpGet("{resumeId:guid}/versions/{versionId:guid}/export/docx")]
+    public async Task<IActionResult> ExportDocx(
+        Guid resumeId,
+        Guid versionId,
+        [FromQuery] bool includeCoverLetter = false,
+        CancellationToken cancellationToken = default)
+    {
+        var exported = await _tailoringService.ExportVersionDocxAsync(
+            User.GetRequiredUserId(),
+            resumeId,
+            versionId,
+            includeCoverLetter,
+            cancellationToken);
+
+        return File(exported.Content, exported.ContentType, exported.FileName);
     }
 }

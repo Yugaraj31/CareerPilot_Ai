@@ -330,6 +330,11 @@ public class CareerPilotDbContext
                   .WithMany(r => r.Versions)
                   .HasForeignKey(v => v.ResumeId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(v => v.JobPosting)
+                  .WithMany()
+                  .HasForeignKey(v => v.JobPostingId)
+                  .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<ResumeSkill>(entity =>

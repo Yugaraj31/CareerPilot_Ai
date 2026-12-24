@@ -106,6 +106,8 @@ public static class DependencyInjection
         services.AddScoped<IResumeService, ResumeService>();
         services.AddScoped<JobRequirementExtractor>();
         services.AddScoped<IJobService, JobService>();
+        services.AddScoped<IDocumentExportService, DocumentExportService>();
+        services.AddScoped<IResumeTailoringService, ResumeTailoringService>();
         services.AddScoped<JobRequirementExtractor>();
         services.AddScoped<IJobService, JobService>();
 

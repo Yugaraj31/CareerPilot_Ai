@@ -744,21 +744,37 @@ namespace CareerPilot.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("ChangesExplanation")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("ContentText")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("CoverLetterText")
                         .HasColumnType("longtext");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("HighlightedKeywordsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<bool>("IsOriginal")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid?>("JobPostingId")
+                        .HasColumnType("char(36)");
 
                     b.Property<Guid>("ResumeId")
                         .HasColumnType("char(36)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("UsedAI")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("VersionLabel")
                         .IsRequired()
@@ -769,6 +785,8 @@ namespace CareerPilot.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("JobPostingId");
 
                     b.HasIndex("ResumeId", "VersionNumber")
                         .IsUnique();
@@ -1206,11 +1224,18 @@ namespace CareerPilot.Infrastructure.Migrations
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.ResumeVersion", b =>
                 {
+                    b.HasOne("CareerPilot.Domain.Entities.JobPosting", "JobPosting")
+                        .WithMany()
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("CareerPilot.Domain.Entities.Resume", "Resume")
                         .WithMany("Versions")
                         .HasForeignKey("ResumeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("JobPosting");
 
                     b.Navigation("Resume");
                 });

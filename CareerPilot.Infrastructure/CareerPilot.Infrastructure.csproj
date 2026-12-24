@@ -16,6 +16,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.*" />
 		<PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.*" />
 		<PackageReference Include="PdfPig" Version="0.1.16" />
+		<PackageReference Include="QuestPDF" Version="2026.9.2" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
 	</ItemGroup>
 
