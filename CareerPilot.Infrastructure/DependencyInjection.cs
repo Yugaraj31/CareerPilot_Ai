@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using CareerPilot.Infrastructure.FileStorage;
 
 namespace CareerPilot.Infrastructure;
 
@@ -99,6 +100,14 @@ public static class DependencyInjection
         });
 
         services.AddScoped<ISystemHealthService, SystemHealthService>();
+        services.AddScoped<ICandidateProfileService, CandidateProfileService>();
+        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<IDocumentTextExtractor, DocumentTextExtractor>();
+        services.AddScoped<IResumeService, ResumeService>();
+        services.AddScoped<JobRequirementExtractor>();
+        services.AddScoped<IJobService, JobService>();
+        services.AddScoped<JobRequirementExtractor>();
+        services.AddScoped<IJobService, JobService>();
 
         return services;
     }
