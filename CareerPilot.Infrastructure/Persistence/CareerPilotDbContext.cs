@@ -41,6 +41,8 @@ public class CareerPilotDbContext
     public DbSet<ApplicationApproval> ApplicationApprovals => Set<ApplicationApproval>();
     public DbSet<RecruiterContact> RecruiterContacts => Set<RecruiterContact>();
     public DbSet<InterviewRound> InterviewRounds => Set<InterviewRound>();
+    public DbSet<CompanyResearch> CompanyResearch => Set<CompanyResearch>();
+    public DbSet<ResearchSource> ResearchSources => Set<ResearchSource>();
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var utcNow = DateTime.UtcNow;
@@ -472,6 +474,34 @@ public class CareerPilotDbContext
             entity.HasOne(r => r.JobApplication)
                   .WithMany(a => a.InterviewRounds)
                   .HasForeignKey(r => r.JobApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CompanyResearch>(entity =>
+        {
+            entity.ToTable("CompanyResearch");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Industry).HasMaxLength(150);
+            entity.HasIndex(r => r.CompanyId).IsUnique();
+
+            entity.HasOne(r => r.Company)
+                  .WithOne()
+                  .HasForeignKey<CompanyResearch>(r => r.CompanyId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ResearchSource>(entity =>
+        {
+            entity.ToTable("ResearchSources");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.SourceName).HasMaxLength(150).IsRequired();
+            entity.Property(s => s.SourceUrl).HasMaxLength(500);
+            entity.Property(s => s.Summary).HasMaxLength(3000).IsRequired();
+            entity.HasIndex(s => s.CompanyResearchId);
+
+            entity.HasOne(s => s.CompanyResearch)
+                  .WithMany(r => r.Sources)
+                  .HasForeignKey(s => s.CompanyResearchId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

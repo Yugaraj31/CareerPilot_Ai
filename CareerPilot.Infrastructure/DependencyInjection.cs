@@ -115,6 +115,7 @@ public static class DependencyInjection
             client.DefaultRequestHeaders.UserAgent.ParseAdd("CareerPilotAI-JobDiscovery/1.0");
         });
         services.AddScoped<IJobDiscoveryService, JobDiscoveryService>();
+        services.AddScoped<ICompanyResearchService, CompanyResearchService>();
         services.AddScoped<JobRequirementExtractor>();
         services.AddScoped<IJobService, JobService>();
 
