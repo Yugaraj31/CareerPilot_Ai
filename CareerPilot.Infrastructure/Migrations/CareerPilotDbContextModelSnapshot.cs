@@ -674,11 +674,18 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Property<int>("EmploymentType")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalJobId")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
                     b.Property<bool>("IsExpired")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<Guid>("JobSourceId")
                         .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("LastSeenAtUtc")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("Location")
                         .HasMaxLength(150)
@@ -711,7 +718,11 @@ namespace CareerPilot.Infrastructure.Migrations
 
                     b.HasIndex("DiscoveredAtUtc");
 
+                    b.HasIndex("ExternalJobId");
+
                     b.HasIndex("JobSourceId");
+
+                    b.HasIndex("JobSourceId", "ExternalJobId");
 
                     b.ToTable("JobPostings", (string)null);
                 });
@@ -792,16 +803,27 @@ namespace CareerPilot.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
 
+                    b.Property<string>("BoardTokenOrFeedUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("varchar(400)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("LastSyncedAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<int>("SourceType")
                         .HasColumnType("int");

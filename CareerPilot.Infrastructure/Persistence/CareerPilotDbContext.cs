@@ -120,6 +120,8 @@ public class CareerPilotDbContext
             entity.Property(s => s.Name).HasMaxLength(100).IsRequired();
             entity.Property(s => s.BaseUrl).HasMaxLength(300);
             entity.HasIndex(s => s.Name).IsUnique();
+            entity.Property(s => s.ProviderKey).HasMaxLength(50);
+            entity.Property(s => s.BoardTokenOrFeedUrl).HasMaxLength(400);
         });
 
         builder.Entity<Company>(entity =>
@@ -157,6 +159,11 @@ public class CareerPilotDbContext
                   .WithMany()
                   .HasForeignKey(j => j.JobSourceId)
                   .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(j => j.ExternalJobId).HasMaxLength(150);
+            entity.HasIndex(j => new { j.JobSourceId, j.ExternalJobId });
+            entity.HasIndex(j => j.JobSourceId);
+            entity.HasIndex(j => j.ExternalJobId);
         });
 
         builder.Entity<JobRequirement>(entity =>

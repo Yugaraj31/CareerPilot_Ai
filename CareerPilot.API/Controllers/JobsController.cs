@@ -1,6 +1,7 @@
 ﻿using CareerPilot.API.Extensions;
 using CareerPilot.Application.DTOs;
 using CareerPilot.Application.Interfaces;
+using CareerPilot.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,6 +34,9 @@ public class JobsController : ControllerBase
     public async Task<ActionResult<PagedResultDto<JobSummaryDto>>> List(
         [FromQuery] string? search,
         [FromQuery] string? company,
+        [FromQuery] string? country,
+        [FromQuery] JobRemoteType? remoteType,
+        [FromQuery] bool includeExpired = false,
         [FromQuery] bool savedOnly = false,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
@@ -42,6 +46,9 @@ public class JobsController : ControllerBase
             User.GetRequiredUserId(),
             search,
             company,
+            country,
+            remoteType,
+            includeExpired,
             savedOnly,
             page,
             pageSize,

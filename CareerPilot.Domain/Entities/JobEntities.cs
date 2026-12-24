@@ -8,6 +8,9 @@ public class JobSource : BaseEntity
     public string Name { get; set; } = string.Empty;
     public JobSourceType SourceType { get; set; }
     public string? BaseUrl { get; set; }
+    public string? ProviderKey { get; set; } // "Greenhouse", "Lever", or "Rss"
+    public string? BoardTokenOrFeedUrl { get; set; }
+    public DateTime? LastSyncedAtUtc { get; set; }
     public bool IsActive { get; set; } = true;
 }
 
@@ -37,6 +40,8 @@ public class JobPosting : BaseEntity
     public string? OriginalUrl { get; set; }
     public string ContentHash { get; set; } = string.Empty;
     public DateTime DiscoveredAtUtc { get; set; } = DateTime.UtcNow;
+    public string? ExternalJobId { get; set; }
+    public DateTime? LastSeenAtUtc { get; set; }
     public bool IsExpired { get; set; }
 
     public Company Company { get; set; } = null!;

@@ -109,6 +109,12 @@ public static class DependencyInjection
         services.AddScoped<IDocumentExportService, DocumentExportService>();
         services.AddScoped<IResumeTailoringService, ResumeTailoringService>();
         services.AddScoped<IApplicationService, ApplicationService>();
+        services.AddHttpClient("JobDiscovery", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("CareerPilotAI-JobDiscovery/1.0");
+        });
+        services.AddScoped<IJobDiscoveryService, JobDiscoveryService>();
         services.AddScoped<JobRequirementExtractor>();
         services.AddScoped<IJobService, JobService>();
 

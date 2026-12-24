@@ -82,13 +82,16 @@ public sealed class JobService : IJobService
     }
 
     public async Task<PagedResultDto<JobSummaryDto>> ListJobsAsync(
-        Guid userId,
-        string? search,
-        string? company,
-        bool savedOnly,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken = default)
+    Guid userId,
+    string? search,
+    string? company,
+    string? country,
+    JobRemoteType? remoteType,
+    bool includeExpired,
+    bool savedOnly,
+    int page,
+    int pageSize,
+    CancellationToken cancellationToken = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 50);
@@ -100,6 +103,11 @@ public sealed class JobService : IJobService
             .Include(j => j.Company)
             .Where(j => j.CreatedByUserId == null || j.CreatedByUserId == userId);
 
+        if (!includeExpired)
+        {
+            query = query.Where(j => !j.IsExpired);
+        }
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
@@ -110,6 +118,18 @@ public sealed class JobService : IJobService
         {
             var compTerm = company.Trim();
             query = query.Where(j => j.Company.Name.Contains(compTerm));
+        }
+
+        if (!string.IsNullOrWhiteSpace(country))
+        {
+            var countryTerm = country.Trim();
+            query = query.Where(j => (j.Country != null && j.Country.Contains(countryTerm))
+                || (j.Location != null && j.Location.Contains(countryTerm)));
+        }
+
+        if (remoteType.HasValue)
+        {
+            query = query.Where(j => j.RemoteType == remoteType.Value);
         }
 
         var savedIds = await _dbContext.SavedJobs
