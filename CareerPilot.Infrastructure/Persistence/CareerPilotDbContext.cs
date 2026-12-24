@@ -35,7 +35,12 @@ public class CareerPilotDbContext
     public DbSet<JobRequirement> JobRequirements => Set<JobRequirement>();
     public DbSet<JobMatchScore> JobMatchScores => Set<JobMatchScore>();
     public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
-
+    public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<ApplicationDocument> ApplicationDocuments => Set<ApplicationDocument>();
+    public DbSet<ApplicationEvent> ApplicationEvents => Set<ApplicationEvent>();
+    public DbSet<ApplicationApproval> ApplicationApprovals => Set<ApplicationApproval>();
+    public DbSet<RecruiterContact> RecruiterContacts => Set<RecruiterContact>();
+    public DbSet<InterviewRound> InterviewRounds => Set<InterviewRound>();
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var utcNow = DateTime.UtcNow;
@@ -363,6 +368,103 @@ public class CareerPilotDbContext
             entity.HasOne(a => a.Resume)
                   .WithOne(r => r.Analysis)
                   .HasForeignKey<ResumeAnalysis>(a => a.ResumeId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<JobApplication>(entity =>
+        {
+            entity.ToTable("JobApplications");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.PortalName).HasMaxLength(120);
+            entity.Property(a => a.Notes).HasMaxLength(2000);
+            entity.Property(a => a.OutcomeNotes).HasMaxLength(2000);
+            entity.HasIndex(a => new { a.CandidateProfileId, a.JobPostingId }).IsUnique();
+            entity.HasIndex(a => a.Status);
+
+            entity.HasOne(a => a.CandidateProfile)
+                  .WithMany()
+                  .HasForeignKey(a => a.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(a => a.JobPosting)
+                  .WithMany()
+                  .HasForeignKey(a => a.JobPostingId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ApplicationDocument>(entity =>
+        {
+            entity.ToTable("ApplicationDocuments");
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.DocumentType).HasMaxLength(60).IsRequired();
+            entity.Property(d => d.Notes).HasMaxLength(500);
+
+            entity.HasOne(d => d.JobApplication)
+                  .WithMany(a => a.Documents)
+                  .HasForeignKey(d => d.JobApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.ResumeVersion)
+                  .WithMany()
+                  .HasForeignKey(d => d.ResumeVersionId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ApplicationEvent>(entity =>
+        {
+            entity.ToTable("ApplicationEvents");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.EventTitle).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.Notes).HasMaxLength(2000);
+            entity.HasIndex(e => e.JobApplicationId);
+
+            entity.HasOne(e => e.JobApplication)
+                  .WithMany(a => a.Events)
+                  .HasForeignKey(e => e.JobApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ApplicationApproval>(entity =>
+        {
+            entity.ToTable("ApplicationApprovals");
+            entity.HasKey(ap => ap.Id);
+            entity.Property(ap => ap.ActionType).HasMaxLength(100).IsRequired();
+            entity.Property(ap => ap.Instructions).HasMaxLength(1000).IsRequired();
+            entity.Property(ap => ap.Notes).HasMaxLength(1000);
+
+            entity.HasOne(ap => ap.JobApplication)
+                  .WithMany(a => a.Approvals)
+                  .HasForeignKey(ap => ap.JobApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<RecruiterContact>(entity =>
+        {
+            entity.ToTable("RecruiterContacts");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.FullName).HasMaxLength(150).IsRequired();
+            entity.Property(r => r.Email).HasMaxLength(150);
+            entity.Property(r => r.Phone).HasMaxLength(30);
+            entity.Property(r => r.LinkedInUrl).HasMaxLength(300);
+            entity.Property(r => r.Notes).HasMaxLength(1000);
+
+            entity.HasOne(r => r.JobApplication)
+                  .WithMany(a => a.RecruiterContacts)
+                  .HasForeignKey(r => r.JobApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<InterviewRound>(entity =>
+        {
+            entity.ToTable("InterviewRounds");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.RoundTitle).HasMaxLength(150).IsRequired();
+            entity.Property(r => r.InterviewerName).HasMaxLength(150);
+            entity.Property(r => r.MeetingUrl).HasMaxLength(400);
+            entity.Property(r => r.FeedbackNotes).HasMaxLength(2000);
+
+            entity.HasOne(r => r.JobApplication)
+                  .WithMany(a => a.InterviewRounds)
+                  .HasForeignKey(r => r.JobApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }
