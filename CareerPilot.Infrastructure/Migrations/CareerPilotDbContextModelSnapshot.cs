@@ -421,6 +421,57 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("CandidateSkills", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.CodingExercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("CandidateSolution")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Hints")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("SampleSolution")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("StudyPlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("TopicName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyPlanId");
+
+                    b.ToTable("CodingExercises", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.Company", b =>
                 {
                     b.Property<Guid>("Id")
@@ -508,6 +559,49 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("CompanyResearch", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.Flashcard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("BackAnswer")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FrontQuestion")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<int>("MasteryLevel")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NextReviewAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("StudyPlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("TopicName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyPlanId");
+
+                    b.ToTable("Flashcards", (string)null);
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
@@ -1325,6 +1419,219 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("SavedJobs", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DayNumber")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateOnly>("ScheduledDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("StudyPlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("TargetHours")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyPlanId", "DayNumber")
+                        .IsUnique();
+
+                    b.ToTable("StudyDays", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("StudyPlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("StudyTopicId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyPlanId");
+
+                    b.HasIndex("StudyTopicId");
+
+                    b.ToTable("StudyNotes", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("CandidateProfileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("CompletionPercent")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("DailyStudyHours")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<DateTime?>("InterviewDateUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("JobPostingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("TotalDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateProfileId");
+
+                    b.HasIndex("JobPostingId");
+
+                    b.ToTable("StudyPlans", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ActivitySummary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("MinutesSpent")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("StudyPlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("StudyTopicId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyPlanId");
+
+                    b.HasIndex("StudyTopicId");
+
+                    b.ToTable("StudyProgress", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyTopic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ConfidenceRating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("EstimatedMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsWeakTopic")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("LessonSummary")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime?>("NextRevisionAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("StudyDayId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("TopicName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudyDayId");
+
+                    b.ToTable("StudyTopics", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1680,6 +1987,17 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("CandidateProfile");
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.CodingExercise", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyPlan", "StudyPlan")
+                        .WithMany("CodingExercises")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudyPlan");
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.CompanyResearch", b =>
                 {
                     b.HasOne("CareerPilot.Domain.Entities.Company", "Company")
@@ -1689,6 +2007,17 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.Flashcard", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyPlan", "StudyPlan")
+                        .WithMany("Flashcards")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudyPlan");
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
@@ -1898,6 +2227,82 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("JobPosting");
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyDay", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyPlan", "StudyPlan")
+                        .WithMany("Days")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudyPlan");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyNote", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyPlan", "StudyPlan")
+                        .WithMany("Notes")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CareerPilot.Domain.Entities.StudyTopic", "StudyTopic")
+                        .WithMany()
+                        .HasForeignKey("StudyTopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("StudyPlan");
+
+                    b.Navigation("StudyTopic");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyPlan", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.CandidateProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CareerPilot.Domain.Entities.JobPosting", "JobPosting")
+                        .WithMany()
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CandidateProfile");
+
+                    b.Navigation("JobPosting");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyProgress", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyPlan", "StudyPlan")
+                        .WithMany("ProgressLogs")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CareerPilot.Domain.Entities.StudyTopic", "StudyTopic")
+                        .WithMany()
+                        .HasForeignKey("StudyTopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("StudyPlan");
+
+                    b.Navigation("StudyTopic");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyTopic", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.StudyDay", "StudyDay")
+                        .WithMany("Topics")
+                        .HasForeignKey("StudyDayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudyDay");
+                });
+
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.RefreshToken", b =>
                 {
                     b.HasOne("CareerPilot.Infrastructure.Identity.ApplicationUser", "User")
@@ -2013,6 +2418,24 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("Skills");
 
                     b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyDay", b =>
+                {
+                    b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.StudyPlan", b =>
+                {
+                    b.Navigation("CodingExercises");
+
+                    b.Navigation("Days");
+
+                    b.Navigation("Flashcards");
+
+                    b.Navigation("Notes");
+
+                    b.Navigation("ProgressLogs");
                 });
 
             modelBuilder.Entity("CareerPilot.Infrastructure.Identity.ApplicationUser", b =>

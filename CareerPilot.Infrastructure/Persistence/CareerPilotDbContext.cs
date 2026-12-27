@@ -45,6 +45,13 @@ public class CareerPilotDbContext
     public DbSet<ResearchSource> ResearchSources => Set<ResearchSource>();
     public DbSet<InterviewQuestion> InterviewQuestions => Set<InterviewQuestion>();
     public DbSet<QuestionSource> QuestionSources => Set<QuestionSource>();
+    public DbSet<StudyPlan> StudyPlans => Set<StudyPlan>();
+    public DbSet<StudyDay> StudyDays => Set<StudyDay>();
+    public DbSet<StudyTopic> StudyTopics => Set<StudyTopic>();
+    public DbSet<StudyProgress> StudyProgress => Set<StudyProgress>();
+    public DbSet<StudyNote> StudyNotes => Set<StudyNote>();
+    public DbSet<Flashcard> Flashcards => Set<Flashcard>();
+    public DbSet<CodingExercise> CodingExercises => Set<CodingExercise>();
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var utcNow = DateTime.UtcNow;
@@ -543,6 +550,112 @@ public class CareerPilotDbContext
             entity.HasOne(s => s.InterviewQuestion)
                   .WithMany(q => q.Sources)
                   .HasForeignKey(s => s.InterviewQuestionId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<StudyPlan>(entity =>
+        {
+            entity.ToTable("StudyPlans");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Title).HasMaxLength(200).IsRequired();
+            entity.Property(p => p.DailyStudyHours).HasPrecision(4, 1);
+
+            entity.HasOne(p => p.CandidateProfile)
+                  .WithMany()
+                  .HasForeignKey(p => p.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.JobPosting)
+                  .WithMany()
+                  .HasForeignKey(p => p.JobPostingId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StudyDay>(entity =>
+        {
+            entity.ToTable("StudyDays");
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Title).HasMaxLength(150).IsRequired();
+            entity.Property(d => d.TargetHours).HasPrecision(4, 1);
+            entity.HasIndex(d => new { d.StudyPlanId, d.DayNumber }).IsUnique();
+
+            entity.HasOne(d => d.StudyPlan)
+                  .WithMany(p => p.Days)
+                  .HasForeignKey(d => d.StudyPlanId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<StudyTopic>(entity =>
+        {
+            entity.ToTable("StudyTopics");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.TopicName).HasMaxLength(150).IsRequired();
+            entity.Property(t => t.LessonSummary).HasMaxLength(2000).IsRequired();
+
+            entity.HasOne(t => t.StudyDay)
+                  .WithMany(d => d.Topics)
+                  .HasForeignKey(t => t.StudyDayId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<StudyProgress>(entity =>
+        {
+            entity.ToTable("StudyProgress");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.ActivitySummary).HasMaxLength(300).IsRequired();
+
+            entity.HasOne(p => p.StudyPlan)
+                  .WithMany(sp => sp.ProgressLogs)
+                  .HasForeignKey(p => p.StudyPlanId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.StudyTopic)
+                  .WithMany()
+                  .HasForeignKey(p => p.StudyTopicId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StudyNote>(entity =>
+        {
+            entity.ToTable("StudyNotes");
+            entity.HasKey(n => n.Id);
+            entity.Property(n => n.Title).HasMaxLength(150).IsRequired();
+
+            entity.HasOne(n => n.StudyPlan)
+                  .WithMany(p => p.Notes)
+                  .HasForeignKey(n => n.StudyPlanId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(n => n.StudyTopic)
+                  .WithMany()
+                  .HasForeignKey(n => n.StudyTopicId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Flashcard>(entity =>
+        {
+            entity.ToTable("Flashcards");
+            entity.HasKey(f => f.Id);
+            entity.Property(f => f.TopicName).HasMaxLength(150).IsRequired();
+            entity.Property(f => f.FrontQuestion).HasMaxLength(1000).IsRequired();
+            entity.Property(f => f.BackAnswer).HasMaxLength(2000).IsRequired();
+
+            entity.HasOne(f => f.StudyPlan)
+                  .WithMany(p => p.Flashcards)
+                  .HasForeignKey(f => f.StudyPlanId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CodingExercise>(entity =>
+        {
+            entity.ToTable("CodingExercises");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TopicName).HasMaxLength(150).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+
+            entity.HasOne(e => e.StudyPlan)
+                  .WithMany(p => p.CodingExercises)
+                  .HasForeignKey(e => e.StudyPlanId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }
