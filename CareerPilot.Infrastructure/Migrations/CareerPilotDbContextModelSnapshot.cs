@@ -510,6 +510,81 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("CompanyResearch", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("CandidateProfileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Example")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ExpectedAnswer")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FollowUpQuestionsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsPracticed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid?>("JobPostingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("QuestionText")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<int>("SourceClassification")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("JobPostingId");
+
+                    b.HasIndex("Topic");
+
+                    b.HasIndex("CandidateProfileId", "JobPostingId");
+
+                    b.ToTable("InterviewQuestions", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewRound", b =>
                 {
                     b.Property<Guid>("Id")
@@ -888,6 +963,43 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("JobSources", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.QuestionSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("InterviewQuestionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("ReportedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("SourceClassification")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InterviewQuestionId");
+
+                    b.ToTable("QuestionSources", (string)null);
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.RecruiterContact", b =>
@@ -1579,6 +1691,31 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.CandidateProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CareerPilot.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CareerPilot.Domain.Entities.JobPosting", "JobPosting")
+                        .WithMany()
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CandidateProfile");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("JobPosting");
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewRound", b =>
                 {
                     b.HasOne("CareerPilot.Domain.Entities.JobApplication", "JobApplication")
@@ -1656,6 +1793,17 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("JobPosting");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.QuestionSource", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.InterviewQuestion", "InterviewQuestion")
+                        .WithMany("Sources")
+                        .HasForeignKey("InterviewQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InterviewQuestion");
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.RecruiterContact", b =>
@@ -1831,6 +1979,11 @@ namespace CareerPilot.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.CompanyResearch", b =>
+                {
+                    b.Navigation("Sources");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
                 {
                     b.Navigation("Sources");
                 });

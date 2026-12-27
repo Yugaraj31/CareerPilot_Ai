@@ -43,6 +43,8 @@ public class CareerPilotDbContext
     public DbSet<InterviewRound> InterviewRounds => Set<InterviewRound>();
     public DbSet<CompanyResearch> CompanyResearch => Set<CompanyResearch>();
     public DbSet<ResearchSource> ResearchSources => Set<ResearchSource>();
+    public DbSet<InterviewQuestion> InterviewQuestions => Set<InterviewQuestion>();
+    public DbSet<QuestionSource> QuestionSources => Set<QuestionSource>();
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var utcNow = DateTime.UtcNow;
@@ -502,6 +504,45 @@ public class CareerPilotDbContext
             entity.HasOne(s => s.CompanyResearch)
                   .WithMany(r => r.Sources)
                   .HasForeignKey(s => s.CompanyResearchId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<InterviewQuestion>(entity =>
+        {
+            entity.ToTable("InterviewQuestions");
+            entity.HasKey(q => q.Id);
+            entity.Property(q => q.Topic).HasMaxLength(100).IsRequired();
+            entity.Property(q => q.QuestionText).HasMaxLength(2000).IsRequired();
+            entity.Property(q => q.UserNotes).HasMaxLength(2000);
+            entity.HasIndex(q => new { q.CandidateProfileId, q.JobPostingId });
+            entity.HasIndex(q => q.Topic);
+
+            entity.HasOne(q => q.CandidateProfile)
+                  .WithMany()
+                  .HasForeignKey(q => q.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(q => q.JobPosting)
+                  .WithMany()
+                  .HasForeignKey(q => q.JobPostingId)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(q => q.Company)
+                  .WithMany()
+                  .HasForeignKey(q => q.CompanyId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<QuestionSource>(entity =>
+        {
+            entity.ToTable("QuestionSources");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.SourceName).HasMaxLength(150).IsRequired();
+            entity.Property(s => s.SourceUrl).HasMaxLength(500);
+
+            entity.HasOne(s => s.InterviewQuestion)
+                  .WithMany(q => q.Sources)
+                  .HasForeignKey(s => s.InterviewQuestionId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

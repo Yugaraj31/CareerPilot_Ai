@@ -116,6 +116,7 @@ public static class DependencyInjection
         });
         services.AddScoped<IJobDiscoveryService, JobDiscoveryService>();
         services.AddScoped<ICompanyResearchService, CompanyResearchService>();
+        services.AddScoped<IInterviewPrepService, InterviewPrepService>();
         services.AddScoped<JobRequirementExtractor>();
         services.AddScoped<IJobService, JobService>();
 
