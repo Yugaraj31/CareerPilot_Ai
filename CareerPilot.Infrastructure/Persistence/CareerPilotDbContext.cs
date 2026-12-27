@@ -52,6 +52,10 @@ public class CareerPilotDbContext
     public DbSet<StudyNote> StudyNotes => Set<StudyNote>();
     public DbSet<Flashcard> Flashcards => Set<Flashcard>();
     public DbSet<CodingExercise> CodingExercises => Set<CodingExercise>();
+    public DbSet<MockInterview> MockInterviews => Set<MockInterview>();
+    public DbSet<MockInterviewQuestion> MockInterviewQuestions => Set<MockInterviewQuestion>();
+    public DbSet<CandidateAnswer> CandidateAnswers => Set<CandidateAnswer>();
+    public DbSet<InterviewEvaluation> InterviewEvaluations => Set<InterviewEvaluation>();
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var utcNow = DateTime.UtcNow;
@@ -656,6 +660,64 @@ public class CareerPilotDbContext
             entity.HasOne(e => e.StudyPlan)
                   .WithMany(p => p.CodingExercises)
                   .HasForeignKey(e => e.StudyPlanId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<MockInterview>(entity =>
+        {
+            entity.ToTable("MockInterviews");
+            entity.HasKey(m => m.Id);
+
+            entity.HasOne(m => m.CandidateProfile)
+                  .WithMany()
+                  .HasForeignKey(m => m.CandidateProfileId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.Company)
+                  .WithMany()
+                  .HasForeignKey(m => m.CompanyId)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(m => m.JobPosting)
+                  .WithMany()
+                  .HasForeignKey(m => m.JobPostingId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<MockInterviewQuestion>(entity =>
+        {
+            entity.ToTable("MockInterviewQuestions");
+            entity.HasKey(q => q.Id);
+            entity.Property(q => q.Topic).HasMaxLength(120).IsRequired();
+            entity.Property(q => q.QuestionText).HasMaxLength(2000).IsRequired();
+
+            entity.HasOne(q => q.MockInterview)
+                  .WithMany(m => m.Questions)
+                  .HasForeignKey(q => q.MockInterviewId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CandidateAnswer>(entity =>
+        {
+            entity.ToTable("CandidateAnswers");
+            entity.HasKey(a => a.Id);
+            entity.HasIndex(a => a.MockInterviewQuestionId).IsUnique();
+
+            entity.HasOne(a => a.Question)
+                  .WithOne(q => q.Answer)
+                  .HasForeignKey<CandidateAnswer>(a => a.MockInterviewQuestionId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<InterviewEvaluation>(entity =>
+        {
+            entity.ToTable("InterviewEvaluations");
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.CandidateAnswerId).IsUnique();
+
+            entity.HasOne(e => e.CandidateAnswer)
+                  .WithOne(a => a.Evaluation)
+                  .HasForeignKey<InterviewEvaluation>(e => e.CandidateAnswerId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

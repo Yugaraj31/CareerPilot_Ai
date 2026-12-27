@@ -137,6 +137,36 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("ApplicationEvents", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AnswerText")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("MockInterviewQuestionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("SubmittedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MockInterviewQuestionId")
+                        .IsUnique();
+
+                    b.ToTable("CandidateAnswers", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateCertification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -604,6 +634,83 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.ToTable("Flashcards", (string)null);
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewEvaluation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("BetterSampleAnswer")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("CandidateAnswerId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("CommunicationScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompletenessScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConfidenceScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CorrectAnswerExplanation")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FollowUpQuestion")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("OverallQuestionScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PracticalExperienceScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProblemSolvingScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecommendedExercisesJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("StrengthsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("TechnicalCorrectnessScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TopicsToReviseJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UnderstandingScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("UsedAI")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("WeaknessesJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateAnswerId")
+                        .IsUnique();
+
+                    b.ToTable("InterviewEvaluations", (string)null);
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1057,6 +1164,105 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("JobSources", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("CandidateProfileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("CurrentQuestionIndex")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FinalFeedbackSummary")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("InterviewType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("JobPostingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int?>("OverallScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("WeakTopicsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateProfileId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("JobPostingId");
+
+                    b.ToTable("MockInterviews", (string)null);
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterviewQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IdealAnswerReference")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("MockInterviewId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("QuestionOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("QuestionText")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MockInterviewId");
+
+                    b.ToTable("MockInterviewQuestions", (string)null);
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.QuestionSource", b =>
@@ -1923,6 +2129,17 @@ namespace CareerPilot.Infrastructure.Migrations
                     b.Navigation("JobApplication");
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateAnswer", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.MockInterviewQuestion", "Question")
+                        .WithOne("Answer")
+                        .HasForeignKey("CareerPilot.Domain.Entities.CandidateAnswer", "MockInterviewQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateCertification", b =>
                 {
                     b.HasOne("CareerPilot.Domain.Entities.CandidateProfile", "CandidateProfile")
@@ -2018,6 +2235,17 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("StudyPlan");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewEvaluation", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.CandidateAnswer", "CandidateAnswer")
+                        .WithOne("Evaluation")
+                        .HasForeignKey("CareerPilot.Domain.Entities.InterviewEvaluation", "CandidateAnswerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CandidateAnswer");
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.InterviewQuestion", b =>
@@ -2122,6 +2350,42 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("JobPosting");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterview", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.CandidateProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CareerPilot.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CareerPilot.Domain.Entities.JobPosting", "JobPosting")
+                        .WithMany()
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CandidateProfile");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("JobPosting");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterviewQuestion", b =>
+                {
+                    b.HasOne("CareerPilot.Domain.Entities.MockInterview", "MockInterview")
+                        .WithMany("Questions")
+                        .HasForeignKey("MockInterviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MockInterview");
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.QuestionSource", b =>
@@ -2365,6 +2629,11 @@ namespace CareerPilot.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateAnswer", b =>
+                {
+                    b.Navigation("Evaluation");
+                });
+
             modelBuilder.Entity("CareerPilot.Domain.Entities.CandidateProfile", b =>
                 {
                     b.Navigation("Certifications");
@@ -2409,6 +2678,16 @@ namespace CareerPilot.Infrastructure.Migrations
             modelBuilder.Entity("CareerPilot.Domain.Entities.JobPosting", b =>
                 {
                     b.Navigation("Requirement");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterview", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("CareerPilot.Domain.Entities.MockInterviewQuestion", b =>
+                {
+                    b.Navigation("Answer");
                 });
 
             modelBuilder.Entity("CareerPilot.Domain.Entities.Resume", b =>
