@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using CareerPilot.Infrastructure.FileStorage;
+using Microsoft.Extensions.Options;
 
 namespace CareerPilot.Infrastructure;
 
@@ -58,22 +59,27 @@ public static class DependencyInjection
         }
 
         services
-            .AddAuthentication(options =>
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer();
+
+        services
+            .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((options, jwtSettings) =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
+                var jwt = jwtSettings.Value;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtOptions.Issuer,
-                    ValidAudience = jwtOptions.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
                     ClockSkew = TimeSpan.Zero
                 };
             });
@@ -87,17 +93,18 @@ public static class DependencyInjection
         var aiOptions = configuration.GetSection(AIOptions.SectionName).Get<AIOptions>() ?? new AIOptions();
         var ollamaUri = new Uri(aiOptions.OllamaBaseUrl.TrimEnd('/') + "/");
 
-        services.AddHttpClient<IAIProvider, OllamaAIProvider>(client =>
+        if (string.Equals(aiOptions.Provider, "Disabled", StringComparison.OrdinalIgnoreCase))
         {
-            client.BaseAddress = ollamaUri;
-            client.Timeout = TimeSpan.FromSeconds(aiOptions.TimeoutSeconds);
-        });
-
-        services.AddHttpClient("OllamaHealth", client =>
+            services.AddScoped<IAIProvider, DisabledAIProvider>();
+        }
+        else
         {
-            client.BaseAddress = ollamaUri;
-            client.Timeout = TimeSpan.FromSeconds(3);
-        });
+            services.AddHttpClient<IAIProvider, OllamaAIProvider>(client =>
+            {
+                client.BaseAddress = ollamaUri;
+                client.Timeout = TimeSpan.FromSeconds(aiOptions.TimeoutSeconds);
+            });
+        }
 
         services.AddScoped<ISystemHealthService, SystemHealthService>();
         services.AddScoped<ICandidateProfileService, CandidateProfileService>();

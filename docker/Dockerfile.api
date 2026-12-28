@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY CareerPilot_AI.slnx ./
+COPY CareerPilot.Domain/CareerPilot.Domain.csproj CareerPilot.Domain/
+COPY CareerPilot.Application/CareerPilot.Application.csproj CareerPilot.Application/
+COPY CareerPilot.Infrastructure/CareerPilot.Infrastructure.csproj CareerPilot.Infrastructure/
+COPY CareerPilot.API/CareerPilot.API.csproj CareerPilot.API/
+COPY CareerPilot.Workers/CareerPilot.Workers.csproj CareerPilot.Workers/
+COPY CareerPilot.Tests/CareerPilot.Tests.csproj CareerPilot.Tests/
+
+RUN dotnet restore CareerPilot.API/CareerPilot.API.csproj
+
+COPY . .
+RUN dotnet publish CareerPilot.API/CareerPilot.API.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+USER $APP_UID
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "CareerPilot.API.dll"]

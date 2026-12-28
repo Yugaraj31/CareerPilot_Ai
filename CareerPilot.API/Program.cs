@@ -1,13 +1,18 @@
+using System.Threading.RateLimiting;
 using CareerPilot.API.Middleware;
 using CareerPilot.API.OpenApi;
 using CareerPilot.Application;
 using CareerPilot.Infrastructure;
 using CareerPilot.Infrastructure.Persistence;
+using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .CreateBootstrapLogger();
+if (Log.Logger.GetType().Name == "SilentLogger")
+{
+    Log.Logger = new LoggerConfiguration()
+        .WriteTo.Console()
+        .CreateBootstrapLogger();
+}
 
 try
 {
@@ -32,6 +37,17 @@ try
                       .AllowAnyHeader()
                       .AllowAnyMethod();
             }
+        });
+    });
+
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.AddFixedWindowLimiter("AuthPolicy", limiter =>
+        {
+            limiter.PermitLimit = 20;
+            limiter.Window = TimeSpan.FromMinutes(1);
+            limiter.QueueLimit = 0;
         });
     });
 
@@ -67,6 +83,7 @@ try
     }
 
     app.UseCors("FrontendPolicy");
+    app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
