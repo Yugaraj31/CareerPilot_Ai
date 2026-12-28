@@ -43,9 +43,9 @@ public sealed class AuthService : IAuthService
     }
 
     public async Task<AuthResponseDto> RegisterAsync(
-        RegisterRequestDto request,
-        string? ipAddress,
-        CancellationToken cancellationToken = default)
+    RegisterRequestDto request,
+    string? ipAddress,
+    CancellationToken cancellationToken = default)
     {
         await ValidateAsync(request, cancellationToken);
 
@@ -56,9 +56,15 @@ public sealed class AuthService : IAuthService
             throw new ConflictException("An account with this email address already exists.");
         }
 
+        var userName = string.IsNullOrWhiteSpace(request.UserName) ? normalizedEmail : request.UserName.Trim();
+        if (await _userManager.FindByNameAsync(userName) is not null)
+        {
+            throw new ConflictException("This username is already taken.");
+        }
+
         var user = new ApplicationUser
         {
-            UserName = normalizedEmail,
+            UserName = userName,
             Email = normalizedEmail,
             FullName = request.FullName.Trim(),
             IsActive = true
@@ -87,10 +93,16 @@ public sealed class AuthService : IAuthService
     {
         await ValidateAsync(request, cancellationToken);
 
-        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+        var identifier = request.UsernameOrEmail.Trim();
+        var user = identifier.Contains('@')
+            ? await _userManager.FindByEmailAsync(identifier)
+            : await _userManager.FindByNameAsync(identifier);
+
+        user ??= await _userManager.FindByEmailAsync(identifier);
+
         if (user is null || !user.IsActive)
         {
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            throw new UnauthorizedAccessException("Invalid username/email or password.");
         }
 
         if (await _userManager.IsLockedOutAsync(user))
@@ -102,7 +114,7 @@ public sealed class AuthService : IAuthService
         if (!passwordValid)
         {
             await _userManager.AccessFailedAsync(user);
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            throw new UnauthorizedAccessException("Invalid username/email or password.");
         }
 
         await _userManager.ResetAccessFailedCountAsync(user);

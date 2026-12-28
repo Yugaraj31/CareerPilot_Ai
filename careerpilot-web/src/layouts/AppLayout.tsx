@@ -28,8 +28,9 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { authApi } from '../api/authApi';
+import { AiNeuralLogo } from '../components/AiVisuals';
 
-const DRAWER_WIDTH = 240;
+const DRAWER_WIDTH = 250;
 
 const navItems = [
   { label: 'Dashboard', path: '/', icon: <DashboardIcon /> },
@@ -60,38 +61,68 @@ export function AppLayout() {
   };
 
   const drawerContent = (
-    <Box className="flex h-full flex-col">
-      <Toolbar>
-        <Typography variant="h6" sx={{ fontWeight: 700 }} color="primary">
-          CareerPilot AI
-        </Typography>
+    <Box
+      className="flex h-full flex-col"
+      sx={{
+        background: 'linear-gradient(180deg, #0b1120 0%, #151934 100%)',
+        color: '#e2e8f0',
+      }}
+    >
+      <Toolbar className="gap-2.5">
+        <AiNeuralLogo size={34} />
+        <Box>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#ffffff', lineHeight: 1.2 }}>
+            CareerPilot AI
+          </Typography>
+          <Typography variant="caption" sx={{ color: '#94a3b8' }}>
+            AI Career Copilot
+          </Typography>
+        </Box>
       </Toolbar>
-      <Divider />
-      <List className="flex-1 px-2 py-2">
-        {navItems.map((item) => (
-          <ListItemButton
-            key={item.path}
-            selected={location.pathname === item.path}
-            onClick={() => {
-              navigate(item.path);
-              setMobileOpen(false);
-            }}
-            sx={{ borderRadius: 1.5, mb: 0.5 }}
-          >
-            <ListItemIcon sx={{ minWidth: 38 }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
-          </ListItemButton>
-        ))}
+      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.16)' }} />
+      <List className="flex-1 px-2.5 py-2">
+        {navItems.map((item) => {
+          const active = location.pathname === item.path;
+          return (
+            <ListItemButton
+              key={item.path}
+              selected={active}
+              onClick={() => {
+                navigate(item.path);
+                setMobileOpen(false);
+              }}
+              sx={{
+                borderRadius: 2,
+                mb: 0.5,
+                color: active ? '#ffffff' : '#cbd5e1',
+                background: active ? 'linear-gradient(135deg, rgba(79,70,229,0.85) 0%, rgba(14,165,233,0.75) 100%)' : 'transparent',
+                '&:hover': {
+                  bgcolor: active ? undefined : 'rgba(255,255,255,0.08)',
+                },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 36, color: active ? '#ffffff' : '#94a3b8' }}>{item.icon}</ListItemIcon>
+              <ListItemText primary={item.label} />
+            </ListItemButton>
+          );
+        })}
       </List>
-      <Divider />
-      <Box className="p-3">
-        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.16)' }} />
+      <Box className="p-3.5">
+        <Typography variant="body2" sx={{ fontWeight: 600, color: '#ffffff' }} noWrap>
           {user?.fullName}
         </Typography>
-        <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', mb: 1 }}>
+        <Typography variant="caption" noWrap sx={{ display: 'block', mb: 1.5, color: '#94a3b8' }}>
           {user?.email}
         </Typography>
-        <Button fullWidth variant="outlined" size="small" startIcon={<LogoutIcon />} onClick={handleLogout}>
+        <Button
+          fullWidth
+          variant="outlined"
+          size="small"
+          startIcon={<LogoutIcon />}
+          onClick={handleLogout}
+          sx={{ color: '#e2e8f0', borderColor: 'rgba(148,163,184,0.35)' }}
+        >
           Sign Out
         </Button>
       </Box>
@@ -99,15 +130,15 @@ export function AppLayout() {
   );
 
   return (
-    <Box className="flex min-h-screen bg-slate-50">
+    <Box className="flex min-h-screen" sx={{ bgcolor: '#f4f6fb' }}>
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           ml: { md: `${DRAWER_WIDTH}px` },
-          bgcolor: 'white',
-          color: 'text.primary',
+          bgcolor: '#ffffff',
+          color: '#0f172a',
           borderBottom: '1px solid #e2e8f0',
         }}
       >
@@ -115,7 +146,7 @@ export function AppLayout() {
           <IconButton edge="start" onClick={() => setMobileOpen(!mobileOpen)} sx={{ mr: 2, display: { md: 'none' } }}>
             <MenuIcon />
           </IconButton>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {navItems.find((n) => n.path === location.pathname)?.label ?? 'CareerPilot AI'}
           </Typography>
         </Toolbar>
@@ -126,14 +157,14 @@ export function AppLayout() {
           variant="temporary"
           open={mobileOpen}
           onClose={() => setMobileOpen(false)}
-          sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+          sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none' } }}
         >
           {drawerContent}
         </Drawer>
         <Drawer
           variant="permanent"
           open
-          sx={{ display: { xs: 'none', md: 'block' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+          sx={{ display: { xs: 'none', md: 'block' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none' } }}
         >
           {drawerContent}
         </Drawer>

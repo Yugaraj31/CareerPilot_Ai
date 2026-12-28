@@ -11,7 +11,9 @@ interface StoredAuth {
 
 function loadInitialAuth(): Partial<StoredAuth> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    // Clear any legacy localStorage session so fresh tabs/restarts require login
+    localStorage.removeItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as StoredAuth) : {};
   } catch {
     return {};
@@ -39,12 +41,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       refreshToken: data.refreshToken,
       user: data.user,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     set(payload);
   },
 
   clearAuth: () => {
     localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
     set({ accessToken: null, refreshToken: null, user: null });
   },
 }));

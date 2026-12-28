@@ -7,12 +7,14 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import { applicationsApi, jobsApi } from '../../api/careerpilotApi';
+import { PageLoader } from '../../components/PageLoader';
 
 const STATUS_LABELS: Record<number, string> = {
   1: 'Saved', 2: 'Interested', 3: 'ReadyToApply', 4: 'Applied',
@@ -81,32 +83,46 @@ export function ApplicationsPage() {
                 <MenuItem key={j.id} value={j.id}>{j.companyName} — {j.title}</MenuItem>
               ))}
             </TextField>
-            <Button variant="contained" disabled={!selectedJobId || createMutation.isPending} onClick={() => createMutation.mutate()}>
-              Create Application
+            <Button
+              variant="contained"
+              className="cp-gradient-btn"
+              disabled={!selectedJobId || createMutation.isPending}
+              onClick={() => createMutation.mutate()}
+              startIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+            >
+              {createMutation.isPending ? 'Creating...' : 'Create Application'}
             </Button>
           </Box>
           {createMutation.isError && <Alert severity="warning" className="mt-2">Application already exists for this job.</Alert>}
         </CardContent>
       </Card>
 
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="h6" sx={{ fontWeight: 700 }} gutterBottom>
-            Applications ({appsQuery.data?.totalCount ?? 0})
-          </Typography>
-          <Stack spacing={1.5}>
-            {appsQuery.data?.items.map((a) => (
-              <Box key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
-                <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{a.jobTitle} — {a.companyName}</Typography>
-                  <Chip label={STATUS_LABELS[a.status] ?? a.status} size="small" color={a.submissionVerified ? 'success' : 'default'} />
+      {appsQuery.isLoading ? (
+        <PageLoader category="Applications Tracker" message="Loading tracked job applications..." />
+      ) : (
+        <Card variant="outlined">
+          <CardContent>
+            <Typography variant="h6" sx={{ fontWeight: 700 }} gutterBottom>
+              Applications ({appsQuery.data?.totalCount ?? 0})
+            </Typography>
+            <Stack spacing={1.5}>
+              {appsQuery.data?.items.map((a) => (
+                <Box key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{a.jobTitle} — {a.companyName}</Typography>
+                    <Chip label={STATUS_LABELS[a.status] ?? a.status} size="small" color={a.submissionVerified ? 'success' : 'default'} />
+                  </Box>
+                  <Button size="small" variant="outlined" onClick={() => setSelectedAppId(a.id)}>Manage</Button>
                 </Box>
-                <Button size="small" variant="outlined" onClick={() => setSelectedAppId(a.id)}>Manage</Button>
-              </Box>
-            ))}
-          </Stack>
-        </CardContent>
-      </Card>
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+
+      {detailQuery.isFetching && (
+        <PageLoader category="Applications Tracker" message="Loading application timeline and approvals..." />
+      )}
 
       {detailQuery.data && (
         <Card variant="outlined">
@@ -121,14 +137,35 @@ export function ApplicationsPage() {
                   <MenuItem key={k} value={Number(k)}>{v}</MenuItem>
                 ))}
               </TextField>
-              <Button variant="contained" onClick={() => statusMutation.mutate()}>Update Status</Button>
-              <Button variant="outlined" onClick={() => requestApprovalMutation.mutate()}>Request Submission Approval</Button>
+              <Button
+                variant="contained"
+                className="cp-gradient-btn"
+                disabled={statusMutation.isPending}
+                onClick={() => statusMutation.mutate()}
+                startIcon={statusMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+              >
+                {statusMutation.isPending ? 'Updating...' : 'Update Status'}
+              </Button>
+              <Button
+                variant="outlined"
+                disabled={requestApprovalMutation.isPending}
+                onClick={() => requestApprovalMutation.mutate()}
+                startIcon={requestApprovalMutation.isPending ? <CircularProgress size={16} /> : undefined}
+              >
+                {requestApprovalMutation.isPending ? 'Preparing...' : 'Request Submission Approval'}
+              </Button>
             </Box>
 
             {detailQuery.data.approvals.filter((ap) => ap.status === 1).map((ap) => (
               <Alert key={ap.id} severity="info" className="mt-3">
                 <Typography variant="body2">{ap.instructions}</Typography>
-                <Button size="small" variant="contained" className="mt-2" onClick={() => decideMutation.mutate(ap.id)}>
+                <Button
+                  size="small"
+                  variant="contained"
+                  className="mt-2"
+                  disabled={decideMutation.isPending}
+                  onClick={() => decideMutation.mutate(ap.id)}
+                >
                   Confirm I Submitted Manually
                 </Button>
               </Alert>

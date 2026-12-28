@@ -15,6 +15,7 @@ import {
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { resumesApi } from '../../api/resumesApi';
+import { PageLoader } from '../../components/PageLoader';
 
 export function ResumesPage() {
   const queryClient = useQueryClient();
@@ -60,20 +61,36 @@ export function ResumesPage() {
               {file ? file.name : 'Choose PDF / DOCX'}
               <input type="file" hidden accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </Button>
-            <Button variant="contained" disabled={!file || uploadMutation.isPending} onClick={() => uploadMutation.mutate()}>
-              {uploadMutation.isPending ? 'Uploading...' : 'Upload & Extract Text'}
+            <Button
+              variant="contained"
+              className="cp-gradient-btn"
+              disabled={!file || uploadMutation.isPending}
+              onClick={() => uploadMutation.mutate()}
+              startIcon={uploadMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+            >
+              {uploadMutation.isPending ? 'Extracting Text...' : 'Upload & Extract Text'}
             </Button>
           </Box>
           {uploadMutation.isError && <Alert severity="error" className="mt-3">Upload failed. Ensure file is a valid PDF or DOCX with selectable text.</Alert>}
         </CardContent>
       </Card>
 
+      {uploadMutation.isPending && (
+        <PageLoader category="Resumes — Document Parser" message="Validating magic bytes and extracting resume text..." />
+      )}
+      {analyzeMutation.isPending && (
+        <PageLoader category="Resumes — AI Intelligence" message="Analyzing skills, experience, projects, and improvement suggestions..." />
+      )}
+      {analyzeMutation.isError && <Alert severity="error">Resume analysis failed. Please retry.</Alert>}
+
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" sx={{ fontWeight: 700 }} gutterBottom>
             Uploaded Resumes
           </Typography>
-          {listQuery.isLoading && <CircularProgress size={24} />}
+          {listQuery.isLoading && (
+            <PageLoader category="Resumes" message="Loading uploaded resumes..." />
+          )}
           <Stack spacing={1.5}>
             {listQuery.data?.map((r) => (
               <Box key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
@@ -90,14 +107,15 @@ export function ResumesPage() {
                   <Button
                     size="small"
                     variant="contained"
-                    startIcon={<AutoAwesomeIcon />}
+                    className="cp-gradient-btn"
+                    startIcon={analyzeMutation.isPending && selectedId === r.id ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeIcon />}
                     disabled={analyzeMutation.isPending}
                     onClick={() => {
                       setSelectedId(r.id);
                       analyzeMutation.mutate(r.id);
                     }}
                   >
-                    Analyze
+                    {analyzeMutation.isPending && selectedId === r.id ? 'Analyzing...' : 'Analyze'}
                   </Button>
                 </Box>
               </Box>
@@ -105,6 +123,10 @@ export function ResumesPage() {
           </Stack>
         </CardContent>
       </Card>
+
+      {detailQuery.isFetching && (
+        <PageLoader category="Resumes" message="Loading resume analysis details..." />
+      )}
 
       {detailQuery.data?.analysis && (
         <Card variant="outlined">
@@ -118,7 +140,7 @@ export function ResumesPage() {
             </Box>
             {detailQuery.data.analysis.suggestions.length > 0 && (
               <Box className="mt-3">
-                <Typography variant="subtitle2">Suggestions</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Suggestions</Typography>
                 <ul className="list-disc pl-5 text-sm">
                   {detailQuery.data.analysis.suggestions.map((sg) => <li key={sg}>{sg}</li>)}
                 </ul>

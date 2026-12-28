@@ -7,10 +7,11 @@ namespace CareerPilot.Application.DTOs;
 public sealed record RegisterRequestDto(
     string FullName,
     string Email,
-    string Password);
+    string Password,
+    string? UserName = null);
 
 public sealed record LoginRequestDto(
-    string Email,
+    string UsernameOrEmail,
     string Password);
 
 public sealed record RefreshTokenRequestDto(

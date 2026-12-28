@@ -18,6 +18,7 @@ import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import { jobsApi } from '../../api/careerpilotApi';
 import { resumesApi } from '../../api/resumesApi';
+import { PageLoader } from '../../components/PageLoader';
 import type { ResumeVersionDetail } from '../../types/features';
 
 export function JobsPage() {
@@ -48,13 +49,7 @@ export function JobsPage() {
 
   const createJobMutation = useMutation({
     mutationFn: () =>
-      jobsApi.create({
-        companyName,
-        title,
-        description,
-        remoteType: 2,
-        employmentType: 1,
-      }),
+      jobsApi.create({ companyName, title, description, remoteType: 2, employmentType: 1 }),
     onSuccess: (created) => {
       setCompanyName('');
       setTitle('');
@@ -118,18 +113,13 @@ export function JobsPage() {
               <Stack spacing={2} className="mt-2">
                 <TextField size="small" label="Company Name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
                 <TextField size="small" label="Job Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-                <TextField
-                  size="small"
-                  label="Job Description (min 30 chars)"
-                  multiline
-                  minRows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
+                <TextField size="small" label="Job Description (min 30 chars)" multiline minRows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
                 <Button
                   variant="contained"
+                  className="cp-gradient-btn"
                   disabled={!companyName.trim() || !title.trim() || description.trim().length < 30 || createJobMutation.isPending}
                   onClick={() => createJobMutation.mutate()}
+                  startIcon={createJobMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
                 >
                   {createJobMutation.isPending ? 'Extracting Requirements...' : 'Add Job & Extract Requirements'}
                 </Button>
@@ -144,7 +134,10 @@ export function JobsPage() {
               <Typography variant="h6" sx={{ fontWeight: 700 }} gutterBottom>
                 Public Job Discovery (Greenhouse / Lever / RSS)
               </Typography>
-              <Stack spacing={2} className="mt-2">
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                Connect official public career feeds (e.g. Lever handle &quot;leverdemo&quot;) to sync open jobs automatically.
+              </Typography>
+              <Stack spacing={2}>
                 <TextField size="small" label="Company / Board Name" value={boardName} onChange={(e) => setBoardName(e.target.value)} />
                 <Box className="flex gap-2">
                   <TextField select size="small" label="Provider" value={providerKey} onChange={(e) => setProviderKey(e.target.value)} sx={{ minWidth: 140 }}>
@@ -158,18 +151,14 @@ export function JobsPage() {
                   variant="outlined"
                   disabled={!boardName.trim() || !boardToken.trim() || addSourceMutation.isPending}
                   onClick={() => addSourceMutation.mutate()}
+                  startIcon={addSourceMutation.isPending ? <CircularProgress size={16} /> : undefined}
                 >
-                  {addSourceMutation.isPending ? 'Adding & Syncing...' : 'Add Source & Sync Jobs'}
+                  {addSourceMutation.isPending ? 'Syncing Public Board...' : 'Add Source & Sync Jobs'}
                 </Button>
                 {sourcesQuery.data && sourcesQuery.data.length > 0 && (
                   <Box className="flex flex-wrap gap-1.5">
                     {sourcesQuery.data.map((s) => (
-                      <Chip
-                        key={s.id}
-                        label={`Sync ${s.name}`}
-                        size="small"
-                        onClick={() => syncMutation.mutate(s.id)}
-                      />
+                      <Chip key={s.id} label={`Sync ${s.name}`} size="small" onClick={() => syncMutation.mutate(s.id)} />
                     ))}
                   </Box>
                 )}
@@ -179,6 +168,22 @@ export function JobsPage() {
         </Grid>
       </Grid>
 
+      {createJobMutation.isPending && (
+        <PageLoader category="Jobs & Match — Requirement Extractor" message="Parsing skills, experience, frameworks, and databases from JD..." />
+      )}
+      {(addSourceMutation.isPending || syncMutation.isPending) && (
+        <PageLoader category="Jobs & Match — Public Job Discovery" message="Fetching open roles and checking for duplicates..." />
+      )}
+      {matchMutation.isPending && (
+        <PageLoader category="Jobs & Match — Compatibility Scorer" message="Comparing job requirements against your profile and resume..." />
+      )}
+      {tailorMutation.isPending && (
+        <PageLoader category="Jobs & Match — Resume Tailoring" message="Generating tailored resume version and cover letter..." />
+      )}
+      {(createJobMutation.isError || addSourceMutation.isError || matchMutation.isError || tailorMutation.isError) && (
+        <Alert severity="error">An action failed. Verify inputs or public board token and try again.</Alert>
+      )}
+
       <Card variant="outlined">
         <CardContent>
           <Box className="mb-3 flex flex-wrap items-center gap-2">
@@ -187,33 +192,40 @@ export function JobsPage() {
               {savedOnly ? 'Showing Saved Only' : 'Filter Saved'}
             </Button>
           </Box>
-          {jobsQuery.isLoading && <CircularProgress size={24} />}
-          <Stack spacing={1.5}>
-            {jobsQuery.data?.items.map((job) => (
-              <Box key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
-                <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{job.title}</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {job.companyName} {job.location ? `• ${job.location}` : ''} {job.latestMatchScore != null ? `• Match: ${job.latestMatchScore}%` : ''}
-                  </Typography>
+          {jobsQuery.isLoading ? (
+            <PageLoader category="Jobs & Match" message="Loading discovered jobs..." />
+          ) : (
+            <Stack spacing={1.5}>
+              {jobsQuery.data?.items.map((job) => (
+                <Box key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{job.title}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {job.companyName} {job.location ? `• ${job.location}` : ''} {job.latestMatchScore != null ? `• Match: ${job.latestMatchScore}%` : ''}
+                    </Typography>
+                  </Box>
+                  <Box className="flex gap-2">
+                    <Button
+                      size="small"
+                      startIcon={job.isSaved ? <BookmarkIcon /> : <BookmarkBorderIcon />}
+                      onClick={() => saveMutation.mutate({ id: job.id, isSaved: job.isSaved })}
+                    >
+                      {job.isSaved ? 'Saved' : 'Save'}
+                    </Button>
+                    <Button size="small" variant="outlined" onClick={() => { setSelectedJobId(job.id); setTailoredVersion(null); }}>
+                      Inspect & Match
+                    </Button>
+                  </Box>
                 </Box>
-                <Box className="flex gap-2">
-                  <Button
-                    size="small"
-                    startIcon={job.isSaved ? <BookmarkIcon /> : <BookmarkBorderIcon />}
-                    onClick={() => saveMutation.mutate({ id: job.id, isSaved: job.isSaved })}
-                  >
-                    {job.isSaved ? 'Saved' : 'Save'}
-                  </Button>
-                  <Button size="small" variant="outlined" onClick={() => { setSelectedJobId(job.id); setTailoredVersion(null); }}>
-                    Inspect & Match
-                  </Button>
-                </Box>
-              </Box>
-            ))}
-          </Stack>
+              ))}
+            </Stack>
+          )}
         </CardContent>
       </Card>
+
+      {detailQuery.isFetching && (
+        <PageLoader category="Jobs & Match" message="Loading job details and compatibility breakdown..." />
+      )}
 
       {detailQuery.data && (
         <Card variant="outlined">
@@ -223,7 +235,13 @@ export function JobsPage() {
                 {detailQuery.data.title} — {detailQuery.data.companyName}
               </Typography>
               <Box className="flex gap-2">
-                <Button variant="contained" onClick={() => matchMutation.mutate(detailQuery.data.id)} disabled={matchMutation.isPending}>
+                <Button
+                  variant="contained"
+                  className="cp-gradient-btn"
+                  onClick={() => matchMutation.mutate(detailQuery.data.id)}
+                  disabled={matchMutation.isPending}
+                  startIcon={matchMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+                >
                   {matchMutation.isPending ? 'Scoring...' : 'Calculate Match Score'}
                 </Button>
                 {primaryResume && (
@@ -231,6 +249,7 @@ export function JobsPage() {
                     variant="outlined"
                     onClick={() => tailorMutation.mutate({ resumeId: primaryResume.id, jobId: detailQuery.data.id })}
                     disabled={tailorMutation.isPending}
+                    startIcon={tailorMutation.isPending ? <CircularProgress size={16} /> : undefined}
                   >
                     {tailorMutation.isPending ? 'Tailoring...' : 'Tailor Resume & Cover Letter'}
                   </Button>

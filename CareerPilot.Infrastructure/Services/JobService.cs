@@ -444,4 +444,71 @@ public sealed class JobService : IJobService
 
     private static IReadOnlyList<string> Deserialize(string json) =>
         JsonSerializer.Deserialize<List<string>>(json) ?? [];
+
+    public async Task<IReadOnlyList<JobSummaryDto>> GetMorningPicksAsync(
+    Guid userId,
+    int limit = 6,
+    CancellationToken cancellationToken = default)
+    {
+        var profile = await _dbContext.CandidateProfiles
+            .Include(p => p.Preferences)
+            .Include(p => p.Skills)
+            .Include(p => p.Experiences)
+            .Include(p => p.Education)
+            .Include(p => p.Certifications)
+            .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken)
+            ?? await GetOrCreateProfileAsync(userId, cancellationToken);
+
+        var resume = await _dbContext.Resumes
+            .Include(r => r.Skills)
+            .Where(r => r.CandidateProfileId == profile.Id)
+            .OrderByDescending(r => r.IsPrimary)
+            .ThenByDescending(r => r.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var recentJobs = await _dbContext.JobPostings
+            .Include(j => j.Company)
+            .Include(j => j.Requirement)
+            .Where(j => !j.IsExpired && (j.CreatedByUserId == null || j.CreatedByUserId == userId))
+            .OrderByDescending(j => j.DiscoveredAtUtc)
+            .Take(25)
+            .ToListAsync(cancellationToken);
+
+        var savedIds = await _dbContext.SavedJobs
+            .AsNoTracking()
+            .Where(s => s.CandidateProfileId == profile.Id)
+            .Select(s => s.JobPostingId)
+            .ToHashSetAsync(cancellationToken);
+
+        var existingScores = await _dbContext.JobMatchScores
+            .AsNoTracking()
+            .Where(m => m.CandidateProfileId == profile.Id)
+            .ToDictionaryAsync(m => m.JobPostingId, m => m.OverallScore, cancellationToken);
+
+        var scored = new List<JobSummaryDto>();
+        foreach (var job in recentJobs)
+        {
+            if (!existingScores.TryGetValue(job.Id, out var score))
+            {
+                var reqs = job.Requirement is null
+                    ? JobRequirementExtractor.ExtractFallback(job.Description, job.Location)
+                    : ToExtracted(job.Requirement);
+                score = JobMatchCalculator.Calculate(profile, resume, job, reqs).OverallScore;
+            }
+
+            scored.Add(new JobSummaryDto(
+                job.Id,
+                job.Title,
+                job.Company.Name,
+                job.Location,
+                job.RemoteType,
+                job.EmploymentType,
+                job.SalaryRangeText,
+                savedIds.Contains(job.Id),
+                score,
+                job.DiscoveredAtUtc));
+        }
+
+        return scored.OrderByDescending(s => s.LatestMatchScore).Take(Math.Clamp(limit, 1, 20)).ToList();
+    }
 }

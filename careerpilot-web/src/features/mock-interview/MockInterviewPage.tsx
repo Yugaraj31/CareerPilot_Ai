@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Alert, Box, Button, Card, CardContent, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { jobsApi, mockInterviewApi } from '../../api/careerpilotApi';
+import { PageLoader } from '../../components/PageLoader';
 import type { InterviewEvaluation, MockInterviewSession } from '../../types/features';
 
 export function MockInterviewPage() {
@@ -63,12 +64,28 @@ export function MockInterviewPage() {
               <MenuItem value={2}>Intermediate</MenuItem>
               <MenuItem value={3}>Advanced</MenuItem>
             </TextField>
-            <Button variant="contained" disabled={startMutation.isPending} onClick={() => startMutation.mutate()}>
-              Start Session
+            <Button
+              variant="contained"
+              className="cp-gradient-btn"
+              disabled={startMutation.isPending}
+              onClick={() => startMutation.mutate()}
+              startIcon={startMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+            >
+              {startMutation.isPending ? 'Preparing Interview...' : 'Start Session'}
             </Button>
           </Box>
+          {(startMutation.isError || submitMutation.isError) && (
+            <Alert severity="error" className="mt-3">Mock interview request failed. Ensure answer is at least 10 characters and retry.</Alert>
+          )}
         </CardContent>
       </Card>
+
+      {startMutation.isPending && (
+        <PageLoader category="Mock Interview — Session Setup" message="Preparing tailored interview questions..." />
+      )}
+      {submitMutation.isPending && (
+        <PageLoader category="Mock Interview — AI Evaluator" message="Scoring technical accuracy, communication, and completeness across 7 criteria..." />
+      )}
 
       {lastEval && (
         <Alert severity="info">
@@ -101,9 +118,10 @@ export function MockInterviewPage() {
             />
             <Button
               variant="contained"
-              className="mt-3"
+              className="cp-gradient-btn mt-3"
               disabled={answerText.trim().length < 10 || submitMutation.isPending}
               onClick={() => submitMutation.mutate()}
+              startIcon={submitMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
             >
               {submitMutation.isPending ? 'Evaluating...' : 'Submit Answer'}
             </Button>

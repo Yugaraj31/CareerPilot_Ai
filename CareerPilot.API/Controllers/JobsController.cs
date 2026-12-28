@@ -94,4 +94,13 @@ public class JobsController : ControllerBase
         await _jobService.UnsaveJobAsync(User.GetRequiredUserId(), jobId, cancellationToken);
         return NoContent();
     }
+
+    [HttpGet("morning-picks")]
+    [ProducesResponseType(typeof(IReadOnlyList<JobSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<JobSummaryDto>>> GetMorningPicks(
+    [FromQuery] int limit = 6,
+    CancellationToken cancellationToken = default)
+    {
+        return Ok(await _jobService.GetMorningPicksAsync(User.GetRequiredUserId(), limit, cancellationToken));
+    }
 }

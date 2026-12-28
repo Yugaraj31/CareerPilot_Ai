@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
   Checkbox,
   Chip,
+  CircularProgress,
   LinearProgress,
   MenuItem,
   Stack,
@@ -14,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 import { jobsApi, studyPlannerApi } from '../../api/careerpilotApi';
+import { PageLoader } from '../../components/PageLoader';
 
 export function StudyPlannerPage() {
   const queryClient = useQueryClient();
@@ -72,23 +75,44 @@ export function StudyPlannerPage() {
               <MenuItem value={3}>Deep (2–4 weeks)</MenuItem>
             </TextField>
             <TextField size="small" label="Hours/Day" type="number" value={hours} onChange={(e) => setHours(e.target.value)} sx={{ width: 110 }} />
-            <Button variant="contained" disabled={generateMutation.isPending} onClick={() => generateMutation.mutate()}>
-              {generateMutation.isPending ? 'Generating...' : 'Create Plan'}
+            <Button
+              variant="contained"
+              className="cp-gradient-btn"
+              disabled={generateMutation.isPending}
+              onClick={() => generateMutation.mutate()}
+              startIcon={generateMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+            >
+              {generateMutation.isPending ? 'Building Plan...' : 'Create Plan'}
             </Button>
           </Box>
+          {generateMutation.isError && <Alert severity="error" className="mt-3">Failed to create study plan.</Alert>}
         </CardContent>
       </Card>
 
-      <Box className="flex flex-wrap gap-2">
-        {plansQuery.data?.map((p) => (
-          <Chip
-            key={p.id}
-            label={`${p.title} (${p.completionPercent}%)`}
-            color={selectedPlanId === p.id ? 'primary' : 'default'}
-            onClick={() => setSelectedPlanId(p.id)}
-          />
-        ))}
-      </Box>
+      {generateMutation.isPending && (
+        <PageLoader category="Study Planner — Schedule Builder" message="Building daily study targets, weak-topic priorities, flashcards, and coding exercises..." />
+      )}
+
+      {plansQuery.isLoading ? (
+        <PageLoader category="Study Planner" message="Loading your study plans..." />
+      ) : plansQuery.isError ? (
+        <Alert severity="error">Failed to load study plans.</Alert>
+      ) : (
+        <Box className="flex flex-wrap gap-2">
+          {plansQuery.data?.map((p) => (
+            <Chip
+              key={p.id}
+              label={`${p.title} (${p.completionPercent}%)`}
+              color={selectedPlanId === p.id ? 'primary' : 'default'}
+              onClick={() => setSelectedPlanId(p.id)}
+            />
+          ))}
+        </Box>
+      )}
+
+      {planDetailQuery.isFetching && (
+        <PageLoader category="Study Planner" message="Loading daily lessons and progress..." />
+      )}
 
       {planDetailQuery.data && (
         <Stack spacing={2}>
@@ -118,6 +142,7 @@ export function StudyPlannerPage() {
                       </Box>
                       <Checkbox
                         checked={t.isCompleted}
+                        disabled={topicMutation.isPending}
                         onChange={(e) => topicMutation.mutate({ topicId: t.id, isCompleted: e.target.checked, isWeak: t.isWeakTopic })}
                       />
                     </Box>

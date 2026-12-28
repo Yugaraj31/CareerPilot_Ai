@@ -2,27 +2,34 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Grid,
   LinearProgress,
   Stack,
   Typography,
 } from '@mui/material';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useNavigate } from 'react-router-dom';
 import { dashboardApi } from '../../api/dashboardApi';
+import { jobsApi } from '../../api/careerpilotApi';
+import { PageLoader } from '../../components/PageLoader';
+import { AiNeuralLogo } from '../../components/AiVisuals';
 
 export function DashboardPage() {
+  const navigate = useNavigate();
   const readinessQuery = useQuery({ queryKey: ['readiness'], queryFn: dashboardApi.getReadiness });
   const analyticsQuery = useQuery({ queryKey: ['analytics'], queryFn: dashboardApi.getAnalytics });
+  const morningPicksQuery = useQuery({ queryKey: ['morning-picks'], queryFn: jobsApi.getMorningPicks });
 
   if (readinessQuery.isLoading || analyticsQuery.isLoading) {
     return (
-      <Box className="flex items-center justify-center py-12">
-        <CircularProgress />
-      </Box>
+      <PageLoader
+        category="Dashboard & Analytics"
+        message="Loading interview readiness metrics, application analytics, and morning job picks..."
+      />
     );
   }
 
@@ -46,6 +53,32 @@ export function DashboardPage() {
 
   return (
     <Stack spacing={3}>
+      <Card
+        variant="outlined"
+        sx={{
+          background: 'linear-gradient(135deg, #0b1120 0%, #1e1b4b 65%, #0f172a 100%)',
+          color: '#ffffff',
+          border: 'none',
+        }}
+      >
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <Box className="flex items-center gap-3">
+            <AiNeuralLogo size={44} />
+            <Box>
+              <Typography variant="h5" sx={{ fontWeight: 700, color: '#ffffff' }}>
+                CareerPilot AI Command Center
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#cbd5e1' }}>
+                Track job compatibility, tailored applications, study sprints, and mock interview readiness in one workspace.
+              </Typography>
+            </Box>
+          </Box>
+          <Button variant="contained" className="cp-gradient-btn" onClick={() => navigate('/jobs')}>
+            Explore Jobs & Match
+          </Button>
+        </CardContent>
+      </Card>
+
       <Grid container spacing={2}>
         {kpis.map((kpi) => (
           <Grid key={kpi.label} size={{ xs: 6, sm: 3 }}>
@@ -117,9 +150,9 @@ export function DashboardPage() {
                     <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="applicationsSubmitted" name="Applications" fill="#1d4ed8" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="applicationsSubmitted" name="Applications" fill="#4f46e5" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="studyTopicsCompleted" name="Study Topics" fill="#059669" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="mockInterviewsCompleted" name="Mock Interviews" fill="#d97706" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="mockInterviewsCompleted" name="Mock Interviews" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </Box>
@@ -127,6 +160,44 @@ export function DashboardPage() {
           </Card>
         </Grid>
       </Grid>
+
+      <Card variant="outlined">
+        <CardContent>
+          <Box className="mb-3 flex items-center justify-between">
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              Profile-Matched Job Picks
+            </Typography>
+            <Button size="small" onClick={() => navigate('/jobs')}>Open Jobs & Match</Button>
+          </Box>
+          {morningPicksQuery.isLoading ? (
+            <PageLoader category="Profile Job Matcher" message="Scoring recent jobs against your profile..." />
+          ) : morningPicksQuery.data && morningPicksQuery.data.length > 0 ? (
+            <Grid container spacing={2}>
+              {morningPicksQuery.data.map((job) => (
+                <Grid key={job.id} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Card variant="outlined" sx={{ bgcolor: '#f8fafc' }}>
+                    <CardContent>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700 }} noWrap>{job.title}</Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                        {job.companyName} {job.location ? `• ${job.location}` : ''}
+                      </Typography>
+                      <Chip
+                        label={`Match: ${job.latestMatchScore ?? 0}%`}
+                        size="small"
+                        color={(job.latestMatchScore ?? 0) >= 65 ? 'success' : 'primary'}
+                      />
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No jobs added yet. Go to Jobs & Match to paste a job description or sync a public board.
+            </Typography>
+          )}
+        </CardContent>
+      </Card>
     </Stack>
   );
 }

@@ -2,12 +2,12 @@ import { apiClient } from './client';
 import type { AuthResponse, UserProfileSummary } from '../types/api';
 
 export const authApi = {
-  login: async (payload: { email: string; password: string }): Promise<AuthResponse> => {
+  login: async (payload: { usernameOrEmail: string; password: string }): Promise<AuthResponse> => {
     const { data } = await apiClient.post<AuthResponse>('/api/Auth/login', payload);
     return data;
   },
 
-  register: async (payload: { fullName: string; email: string; password: string }): Promise<AuthResponse> => {
+  register: async (payload: { fullName: string; userName?: string; email: string; password: string }): Promise<AuthResponse> => {
     const { data } = await apiClient.post<AuthResponse>('/api/Auth/register', payload);
     return data;
   },

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CareerPilot.Domain.Common;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace CareerPilot.Infrastructure.Persistence;
 
@@ -73,6 +74,19 @@ public class CareerPilotDbContext
 
         return base.SaveChangesAsync(cancellationToken);
     }
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder.Properties<DateOnly>()
+            .HaveConversion<DateOnlyToDateTimeConverter>()
+            .HaveColumnType("date");
+    }
+
+    private sealed class DateOnlyToDateTimeConverter()
+        : ValueConverter<DateOnly, DateTime>(
+            d => d.ToDateTime(TimeOnly.MinValue),
+            dt => DateOnly.FromDateTime(dt));
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

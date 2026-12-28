@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Box, Button, Card, CardContent, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { applicationsApi, companyResearchApi } from '../../api/careerpilotApi';
+import { PageLoader } from '../../components/PageLoader';
 import type { CompanyResearch } from '../../types/features';
 
 export function CompanyResearchPage() {
@@ -43,18 +44,38 @@ export function CompanyResearchPage() {
           <Typography variant="h6" sx={{ fontWeight: 700 }} gutterBottom>
             Company Intelligence
           </Typography>
-          <Box className="flex flex-wrap gap-2">
-            <TextField select size="small" label="Select Tracked Application" value={selectedAppId} onChange={(e) => setSelectedAppId(e.target.value)} sx={{ minWidth: 300 }}>
-              {appsQuery.data?.items.map((a) => (
-                <MenuItem key={a.id} value={a.id}>{a.companyName} — {a.jobTitle}</MenuItem>
-              ))}
-            </TextField>
-            <Button variant="contained" disabled={!selectedAppId || loadMutation.isPending} onClick={() => loadMutation.mutate()}>
-              {loadMutation.isPending ? 'Researching...' : 'Load & Synthesize'}
-            </Button>
-          </Box>
+          {appsQuery.isLoading ? (
+            <PageLoader category="Company Research" message="Loading tracked applications..." />
+          ) : (
+            <Box className="flex flex-wrap gap-2">
+              <TextField select size="small" label="Select Tracked Application" value={selectedAppId} onChange={(e) => setSelectedAppId(e.target.value)} sx={{ minWidth: 300 }}>
+                {appsQuery.data?.items.map((a) => (
+                  <MenuItem key={a.id} value={a.id}>{a.companyName} — {a.jobTitle}</MenuItem>
+                ))}
+              </TextField>
+              <Button
+                variant="contained"
+                className="cp-gradient-btn"
+                disabled={!selectedAppId || loadMutation.isPending}
+                onClick={() => loadMutation.mutate()}
+                startIcon={loadMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+              >
+                {loadMutation.isPending ? 'Researching...' : 'Load & Synthesize'}
+              </Button>
+            </Box>
+          )}
         </CardContent>
       </Card>
+
+      {loadMutation.isPending && (
+        <PageLoader category="Company Research — AI Synthesis" message="Synthesizing company overview, tech stack, and job requirements..." />
+      )}
+      {addSourceMutation.isPending && (
+        <PageLoader category="Company Research — Source Attribution" message="Saving verified source and updating synthesis..." />
+      )}
+      {(loadMutation.isError || addSourceMutation.isError) && (
+        <Alert severity="error">Failed to synthesize company research. Please verify fields and retry.</Alert>
+      )}
 
       {research && (
         <Card variant="outlined">
@@ -72,8 +93,13 @@ export function CompanyResearchPage() {
               <TextField size="small" label="Source Name (e.g., Official Engineering Blog)" value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
               <TextField size="small" label="Source URL (optional)" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
               <TextField size="small" label="Summary" multiline minRows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
-              <Button variant="outlined" disabled={!sourceName.trim() || !summary.trim()} onClick={() => addSourceMutation.mutate()}>
-                Add Source & Re-Synthesize
+              <Button
+                variant="outlined"
+                disabled={!sourceName.trim() || !summary.trim() || addSourceMutation.isPending}
+                onClick={() => addSourceMutation.mutate()}
+                startIcon={addSourceMutation.isPending ? <CircularProgress size={16} /> : undefined}
+              >
+                {addSourceMutation.isPending ? 'Saving & Re-Synthesizing...' : 'Add Source & Re-Synthesize'}
               </Button>
             </Box>
           </CardContent>

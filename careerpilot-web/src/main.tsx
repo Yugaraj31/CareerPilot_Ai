@@ -11,8 +11,24 @@ const queryClient = new QueryClient();
 const theme = createTheme({
   palette: {
     mode: 'light',
-    primary: {
-      main: '#1d4ed8',
+    primary: { main: '#4f46e5' },
+    secondary: { main: '#0ea5e9' },
+    background: { default: '#f4f6fb', paper: '#ffffff' },
+  },
+  shape: { borderRadius: 12 },
+  components: {
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderColor: '#e2e8f0',
+          boxShadow: '0 2px 12px rgba(15, 23, 42, 0.04)',
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: { textTransform: 'none', fontWeight: 600 },
+      },
     },
   },
 });

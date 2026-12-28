@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+:root {
+  --cp-dark-start: #090d1a;
+  --cp-dark-end: #171c36;
+  --cp-accent-gradient: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+  --cp-hero-gradient: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+}
+
+body {
+  background-color: #f4f6fb;
+  color: #0f172a;
+}
+
+.cp-gradient-btn {
+  background: var(--cp-accent-gradient) !important;
+  color: #ffffff !important;
+}
+
+.cp-gradient-text {
+  background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

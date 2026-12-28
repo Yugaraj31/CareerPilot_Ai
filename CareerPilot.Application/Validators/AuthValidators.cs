@@ -11,6 +11,11 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
             .NotEmpty().WithMessage("Full name is required.")
             .MaximumLength(150);
 
+        RuleFor(x => x.UserName)
+            .MaximumLength(100)
+            .Matches("^[a-zA-Z0-9._-]+$").WithMessage("Username may only contain letters, numbers, '.', '_', or '-'.")
+            .When(x => !string.IsNullOrWhiteSpace(x.UserName));
+
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required.")
             .EmailAddress().WithMessage("A valid email address is required.")
@@ -30,7 +35,7 @@ public sealed class LoginRequestValidator : AbstractValidator<LoginRequestDto>
 {
     public LoginRequestValidator()
     {
-        RuleFor(x => x.Email).NotEmpty().EmailAddress();
+        RuleFor(x => x.UsernameOrEmail).NotEmpty().WithMessage("Username or email is required.").MaximumLength(150);
         RuleFor(x => x.Password).NotEmpty();
     }
 }

@@ -21,4 +21,5 @@ public interface IJobService
     Task<JobMatchScoreDto> CalculateMatchAsync(Guid userId, Guid jobId, Guid? resumeId, CancellationToken cancellationToken = default);
     Task SaveJobAsync(Guid userId, Guid jobId, string? notes, CancellationToken cancellationToken = default);
     Task UnsaveJobAsync(Guid userId, Guid jobId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<JobSummaryDto>> GetMorningPicksAsync(Guid userId, int limit = 6, CancellationToken cancellationToken = default);
 }
