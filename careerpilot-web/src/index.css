@@ -1,24 +1,140 @@
 @import "tailwindcss";
 
 :root {
-  --cp-dark-start: #090d1a;
-  --cp-dark-end: #171c36;
-  --cp-accent-gradient: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-  --cp-hero-gradient: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+  --cp-accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 48%, #06b6d4 100%);
+  --cp-astra-space: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.25), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.2), transparent 40%),
+    linear-gradient(160deg, #050816 0%, #0b1026 55%, #111836 100%);
 }
 
-body {
+html[data-theme='dark'] body {
+  background-color: #050816;
+  color: #f8fafc;
+}
+
+html[data-theme='light'] body {
   background-color: #f4f6fb;
   color: #0f172a;
+}
+
+/* Adapt Tailwind utility surfaces smoothly in Dark Mode */
+html[data-theme='dark'] .bg-slate-50 {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+}
+
+html[data-theme='dark'] .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-theme='dark'] .text-slate-600,
+html[data-theme='dark'] .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+/* Ensure inner MUI input elements never render a second border, outline, or ring */
+.MuiInputBase-input,
+.MuiInputBase-input:focus,
+.MuiOutlinedInput-input,
+.MuiOutlinedInput-input:focus {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Prevent Chrome autofill from breaking dark/light rounded inputs */
+html[data-theme='dark'] input:-webkit-autofill,
+html[data-theme='dark'] input:-webkit-autofill:hover,
+html[data-theme='dark'] input:-webkit-autofill:focus,
+html[data-theme='dark'] input:-webkit-autofill:active {
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+html[data-theme='light'] input:-webkit-autofill,
+html[data-theme='light'] input:-webkit-autofill:hover,
+html[data-theme='light'] input:-webkit-autofill:focus,
+html[data-theme='light'] input:-webkit-autofill:active {
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .cp-gradient-btn {
   background: var(--cp-accent-gradient) !important;
   color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35) !important;
 }
 
-.cp-gradient-text {
-  background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.cp-gradient-btn:hover {
+  filter: brightness(1.08);
+}
+
+.cp-astra-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #6366f1, #06b6d4, #a855f7, transparent 78%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 0);
+  animation: cp-spin 0.85s linear infinite;
+}
+
+/* Sleek Astra custom scrollbars */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99, 102, 241, 0.45) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.5), rgba(6, 182, 212, 0.5));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.85), rgba(6, 182, 212, 0.85));
+}
+
+/* Ultra-slim translucent Astra scrollbar for the navigation sidebar */
+.MuiDrawer-paper::-webkit-scrollbar {
+  width: 4px;
+}
+
+.MuiDrawer-paper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.MuiDrawer-paper::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+.MuiDrawer-paper:hover::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.7), rgba(6, 182, 212, 0.7));
+}
+
+@keyframes cp-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

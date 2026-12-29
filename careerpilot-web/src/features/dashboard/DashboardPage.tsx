@@ -175,7 +175,7 @@ export function DashboardPage() {
             <Grid container spacing={2}>
               {morningPicksQuery.data.map((job) => (
                 <Grid key={job.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <Card variant="outlined" sx={{ bgcolor: '#f8fafc' }}>
+                  <Card variant="outlined" sx={{ bgcolor: 'action.hover' }}>
                     <CardContent>
                       <Typography variant="subtitle2" sx={{ fontWeight: 700 }} noWrap>{job.title}</Typography>
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>

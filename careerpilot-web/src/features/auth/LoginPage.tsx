@@ -2,11 +2,31 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Alert, Box, Button, Card, CircularProgress, Container, Grid, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CircularProgress,
+  Container,
+  Grid,
+  IconButton,
+  InputAdornment,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import PersonIcon from '@mui/icons-material/Person';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/authApi';
 import { useAuthStore } from '../../store/authStore';
-import { AiHeroIllustration, AiNeuralLogo } from '../../components/AiVisuals';
+import { useThemeStore } from '../../store/themeStore';
+import { AiNeuralLogo, AstraSpaceOrb } from '../../components/AiVisuals';
 
 const loginSchema = z.object({
   usernameOrEmail: z.string().min(1, 'Username or email is required.'),
@@ -17,8 +37,23 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((s) => s.setAuth);
+  const { mode, toggleMode } = useThemeStore();
+
+  const inputSurfaceSx = {
+    borderRadius: 3,
+    bgcolor: mode === 'dark' ? '#0f172a' : '#f8fafc',
+    overflow: 'hidden',
+    '& input': {
+      border: '0 !important',
+      outline: 'none !important',
+      boxShadow: 'none !important',
+      borderRadius: '0 !important',
+      background: 'transparent',
+    },
+  };
 
   const {
     register,
@@ -40,15 +75,29 @@ export function LoginPage() {
   return (
     <Box
       className="flex min-h-screen items-center py-8"
-      sx={{ background: 'linear-gradient(135deg, #090d1a 0%, #171c36 50%, #f1f5f9 50%, #ffffff 100%)' }}
+      sx={{
+        background:
+          mode === 'dark'
+            ? 'var(--cp-astra-space)'
+            : 'radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 45%), radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%), #eef2ff',
+      }}
     >
       <Container maxWidth="md">
-        <Card variant="outlined" sx={{ overflow: 'hidden', boxShadow: '0 20px 50px rgba(15,23,42,0.22)' }}>
+        <Card
+          variant="outlined"
+          sx={{
+            overflow: 'hidden',
+            borderRadius: 4,
+            borderColor: mode === 'dark' ? 'rgba(99, 102, 241, 0.35)' : 'rgba(99, 102, 241, 0.2)',
+            boxShadow: '0 24px 64px rgba(5, 8, 22, 0.42)',
+          }}
+        >
           <Grid container>
             <Grid
               size={{ xs: 12, md: 5 }}
               sx={{
-                background: 'linear-gradient(160deg, #0b1120 0%, #1e1b4b 70%, #0f172a 100%)',
+                background:
+                  'radial-gradient(circle at 30% 25%, rgba(139, 92, 246, 0.4), transparent 55%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.3), transparent 50%), linear-gradient(160deg, #060918 0%, #161844 65%, #09152b 100%)',
                 color: '#ffffff',
                 p: 4,
                 display: 'flex',
@@ -62,60 +111,127 @@ export function LoginPage() {
                   CareerPilot AI
                 </Typography>
               </Box>
-              <Box className="my-4">
-                <AiHeroIllustration />
-                <Typography variant="h5" sx={{ fontWeight: 700, mt: 1 }}>
-                  Your AI Career Copilot
+
+              <Box className="my-5 text-center">
+                <AstraSpaceOrb />
+                <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: 0.4, mt: 1 }}>
+                  SMART AI COPILOT
                 </Typography>
                 <Typography variant="body2" sx={{ color: '#cbd5e1', mt: 1 }}>
-                  Discover matched jobs, tailor resumes honestly, plan study sprints, and run AI mock interviews.
+                  Intelligent job discovery, honest resume tailoring, adaptive study sprints, and AI mock interviews.
                 </Typography>
               </Box>
-              <Typography variant="caption" sx={{ color: '#94a3b8' }}>
-                Powered by .NET 10, MySQL, & Local Qwen2.5 AI
+
+              <Typography variant="caption" sx={{ color: '#94a3b8', textAlign: 'center', display: 'block' }}>
+                Discover Jobs • Apply Smarter • Get Interview Ready
               </Typography>
             </Grid>
 
-            <Grid size={{ xs: 12, md: 7 }} sx={{ bgcolor: '#ffffff', p: 4 }}>
-              <Typography variant="h5" sx={{ fontWeight: 700 }} gutterBottom>
-                Welcome back
-              </Typography>
-              <Typography variant="body2" color="text.secondary" className="mb-4">
-                Sign in with your username or email address.
+            <Grid
+              size={{ xs: 12, md: 7 }}
+              sx={{
+                bgcolor: 'background.paper',
+                p: { xs: 3.5, sm: 5 },
+              }}
+            >
+              <Box className="mb-1 flex items-center justify-between">
+                <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                  Welcome Back
+                </Typography>
+                <Tooltip title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Astra Dark Mode'}>
+                  <IconButton onClick={toggleMode} size="small">
+                    {mode === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+                  </IconButton>
+                </Tooltip>
+              </Box>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 3.5 }}>
+                Sign in with your username or email address to continue.
               </Typography>
 
-              {serverError && <Alert severity="error" className="mb-4">{serverError}</Alert>}
+              {serverError && <Alert severity="error" sx={{ mb: 3 }}>{serverError}</Alert>}
 
-              <Box component="form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5">
-                <TextField
-                  label="Username or Email"
-                  fullWidth
-                  {...register('usernameOrEmail')}
-                  error={!!errors.usernameOrEmail}
-                  helperText={errors.usernameOrEmail?.message}
-                />
-                <TextField
-                  label="Password"
-                  type="password"
-                  fullWidth
-                  {...register('password')}
-                  error={!!errors.password}
-                  helperText={errors.password?.message}
-                />
+              <Box component="form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+                <Box>
+                  <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', mb: 1 }}>
+                    Username or Email
+                  </Typography>
+                  <TextField
+                    placeholder="Enter your username or email"
+                    fullWidth
+                    {...register('usernameOrEmail')}
+                    error={!!errors.usernameOrEmail}
+                    helperText={errors.usernameOrEmail?.message}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <PersonIcon fontSize="small" color="action" />
+                          </InputAdornment>
+                        ),
+                        sx: inputSurfaceSx,
+                      },
+                    }}
+                  />
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', mb: 1 }}>
+                    Password
+                  </Typography>
+                  <TextField
+                    placeholder="Enter your password"
+                    type={showPassword ? 'text' : 'password'}
+                    fullWidth
+                    {...register('password')}
+                    error={!!errors.password}
+                    helperText={errors.password?.message}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <LockOutlinedIcon fontSize="small" color="action" />
+                          </InputAdornment>
+                        ),
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label={showPassword ? 'Hide password' : 'Show password'}
+                              onClick={() => setShowPassword((prev) => !prev)}
+                              edge="end"
+                              size="small"
+                            >
+                              {showPassword ? (
+                                <VisibilityOffIcon fontSize="small" />
+                              ) : (
+                                <VisibilityIcon fontSize="small" />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                        sx: inputSurfaceSx,
+                      },
+                    }}
+                  />
+                </Box>
+
                 <Button
                   type="submit"
                   variant="contained"
                   size="large"
                   disabled={isSubmitting}
-                  className="cp-gradient-btn mt-2"
+                  className="cp-gradient-btn"
+                  sx={{ mt: 1, py: 1.35, borderRadius: 99 }}
                   startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : undefined}
                 >
                   {isSubmitting ? 'Signing in...' : 'Sign In'}
                 </Button>
               </Box>
 
-              <Typography variant="body2" className="mt-5 text-center">
-                New to CareerPilot AI? <Link to="/register" className="font-semibold text-indigo-600 underline">Create an account</Link>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 3.5, textAlign: 'center' }}>
+                Don&apos;t have an account?{' '}
+                <Link to="/register" className="font-semibold text-indigo-400 underline">
+                  Register
+                </Link>
               </Typography>
             </Grid>
           </Grid>

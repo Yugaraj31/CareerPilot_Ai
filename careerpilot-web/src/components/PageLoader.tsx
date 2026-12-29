@@ -1,5 +1,4 @@
-import { Box, Card, CardContent, CircularProgress, LinearProgress, Typography } from '@mui/material';
-import { AiNeuralLogo } from './AiVisuals';
+import { Box, Typography } from '@mui/material';
 
 interface PageLoaderProps {
   category: string;
@@ -8,39 +7,31 @@ interface PageLoaderProps {
 
 export function PageLoader({ category, message }: PageLoaderProps) {
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
-        color: '#ffffff',
-        border: '1px solid rgba(99, 102, 241, 0.35)',
-      }}
-    >
-      <CardContent>
-        <Box className="flex items-center gap-3">
-          <AiNeuralLogo size={40} />
-          <Box className="flex-1">
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#ffffff' }}>
-              {category}
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#cbd5e1' }}>
-              {message}
-            </Typography>
-          </Box>
-          <CircularProgress size={26} sx={{ color: '#38bdf8' }} />
+    <Box className="flex items-center justify-center py-5">
+      <Box
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 1.75,
+          px: 2.5,
+          py: 1.25,
+          borderRadius: 99,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+          boxShadow: '0 4px 18px rgba(99, 102, 241, 0.14)',
+        }}
+      >
+        <Box className="cp-astra-spinner" />
+        <Box>
+          <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1.2 }}>
+            {category}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
+            {message}
+          </Typography>
         </Box>
-        <LinearProgress
-          sx={{
-            mt: 2,
-            height: 6,
-            borderRadius: 3,
-            bgcolor: 'rgba(255,255,255,0.12)',
-            '& .MuiLinearProgress-bar': {
-              background: 'linear-gradient(90deg, #6366f1, #06b6d4)',
-            },
-          }}
-        />
-      </CardContent>
-    </Card>
+      </Box>
+    </Box>
   );
 }

@@ -11,9 +11,12 @@ import {
   ListItemIcon,
   ListItemText,
   Toolbar,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PersonIcon from '@mui/icons-material/Person';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -27,6 +30,7 @@ import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { useThemeStore } from '../store/themeStore';
 import { authApi } from '../api/authApi';
 import { AiNeuralLogo } from '../components/AiVisuals';
 
@@ -50,6 +54,7 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, refreshToken, clearAuth } = useAuthStore();
+  const { mode, toggleMode } = useThemeStore();
 
   const handleLogout = async () => {
     try {
@@ -64,22 +69,20 @@ export function AppLayout() {
     <Box
       className="flex h-full flex-col"
       sx={{
-        background: 'linear-gradient(180deg, #0b1120 0%, #151934 100%)',
+        background: 'linear-gradient(180deg, #050816 0%, #0f1631 60%, #0b1026 100%)',
         color: '#e2e8f0',
+        borderRight: '1px solid rgba(148, 163, 184, 0.14)',
       }}
     >
       <Toolbar className="gap-2.5">
         <AiNeuralLogo size={34} />
         <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#ffffff', lineHeight: 1.2 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#ffffff', lineHeight: 1.6 }}>
             CareerPilot AI
-          </Typography>
-          <Typography variant="caption" sx={{ color: '#94a3b8' }}>
-            AI Career Copilot
           </Typography>
         </Box>
       </Toolbar>
-      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.16)' }} />
+      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
       <List className="flex-1 px-2.5 py-2">
         {navItems.map((item) => {
           const active = location.pathname === item.path;
@@ -95,7 +98,9 @@ export function AppLayout() {
                 borderRadius: 2,
                 mb: 0.5,
                 color: active ? '#ffffff' : '#cbd5e1',
-                background: active ? 'linear-gradient(135deg, rgba(79,70,229,0.85) 0%, rgba(14,165,233,0.75) 100%)' : 'transparent',
+                background: active
+                  ? 'linear-gradient(135deg, rgba(99,102,241,0.92) 0%, rgba(6,182,212,0.82) 100%)'
+                  : 'transparent',
                 '&:hover': {
                   bgcolor: active ? undefined : 'rgba(255,255,255,0.08)',
                 },
@@ -107,7 +112,7 @@ export function AppLayout() {
           );
         })}
       </List>
-      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.16)' }} />
+      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
       <Box className="p-3.5">
         <Typography variant="body2" sx={{ fontWeight: 600, color: '#ffffff' }} noWrap>
           {user?.fullName}
@@ -130,25 +135,39 @@ export function AppLayout() {
   );
 
   return (
-    <Box className="flex min-h-screen" sx={{ bgcolor: '#f4f6fb' }}>
+    <Box
+      className="flex min-h-screen"
+      sx={{
+        background: mode === 'dark' ? 'var(--cp-astra-space)' : '#f4f6fb',
+      }}
+    >
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           ml: { md: `${DRAWER_WIDTH}px` },
-          bgcolor: '#ffffff',
-          color: '#0f172a',
-          borderBottom: '1px solid #e2e8f0',
+          bgcolor: mode === 'dark' ? 'rgba(9, 13, 28, 0.85)' : '#ffffff',
+          backdropFilter: 'blur(10px)',
+          color: 'text.primary',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
         }}
       >
-        <Toolbar>
-          <IconButton edge="start" onClick={() => setMobileOpen(!mobileOpen)} sx={{ mr: 2, display: { md: 'none' } }}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            {navItems.find((n) => n.path === location.pathname)?.label ?? 'CareerPilot AI'}
-          </Typography>
+        <Toolbar className="justify-between">
+          <Box className="flex items-center">
+            <IconButton edge="start" onClick={() => setMobileOpen(!mobileOpen)} sx={{ mr: 2, display: { md: 'none' } }}>
+              <MenuIcon />
+            </IconButton>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              {navItems.find((n) => n.path === location.pathname)?.label ?? 'CareerPilot AI'}
+            </Typography>
+          </Box>
+          <Tooltip title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Astra Dark Mode'}>
+            <IconButton onClick={toggleMode} color="inherit" size="small">
+              {mode === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
 

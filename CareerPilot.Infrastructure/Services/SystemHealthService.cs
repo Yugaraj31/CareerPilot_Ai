@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using CareerPilot.Application.Common.Options;
+﻿using CareerPilot.Application.Common.Options;
 using CareerPilot.Application.DTOs;
 using CareerPilot.Application.Interfaces;
 using CareerPilot.Infrastructure.Persistence;
@@ -64,18 +61,27 @@ public sealed class SystemHealthService : ISystemHealthService
 
     private async Task<string> CheckOllamaAsync(CancellationToken cancellationToken)
     {
+        if (string.Equals(_aiOptions.Provider, "Disabled", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Unavailable";
+        }
+
         try
         {
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
+
+            var baseUrl = string.IsNullOrWhiteSpace(_aiOptions.OllamaBaseUrl)
+                ? "http://127.0.0.1:11434"
+                : _aiOptions.OllamaBaseUrl.TrimEnd('/');
 
             var client = _httpClientFactory.CreateClient("OllamaHealth");
-            using var response = await client.GetAsync("api/tags", timeoutCts.Token);
+            using var response = await client.GetAsync($"{baseUrl}/api/tags", timeoutCts.Token);
             return response.IsSuccessStatusCode ? "Available" : "Unavailable";
         }
         catch (Exception ex)
         {
-            _logger.LogDebug(ex, "Ollama health check failed.");
+            _logger.LogWarning(ex, "Ollama health check failed for {OllamaBaseUrl}.", _aiOptions.OllamaBaseUrl);
             return "Unavailable";
         }
     }
