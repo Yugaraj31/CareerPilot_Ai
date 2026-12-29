@@ -5,6 +5,7 @@ using CareerPilot.Application;
 using CareerPilot.Infrastructure;
 using CareerPilot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 if (Log.Logger.GetType().Name == "SilentLogger")
@@ -17,6 +18,12 @@ if (Log.Logger.GetType().Name == "SilentLogger")
 try
 {
     var builder = WebApplication.CreateBuilder(args);
+
+    var cloudPort = Environment.GetEnvironmentVariable("PORT");
+    if (!string.IsNullOrWhiteSpace(cloudPort))
+    {
+        builder.WebHost.UseUrls($"http://0.0.0.0:{cloudPort}");
+    }
 
     builder.Services.AddSerilog((services, lc) => lc
         .ReadFrom.Configuration(builder.Configuration)
@@ -64,6 +71,15 @@ try
 
     var app = builder.Build();
 
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<CareerPilotDbContext>();
+        if (db.Database.IsRelational())
+        {
+            await db.Database.MigrateAsync();
+        }
+    }
+
     await IdentitySeeder.SeedRolesAsync(app.Services);
 
     app.UseExceptionHandler();
@@ -77,7 +93,7 @@ try
             options.SwaggerEndpoint("/openapi/v1.json", "CareerPilot AI API v1");
         });
     }
-    else
+    else if (string.IsNullOrWhiteSpace(cloudPort))
     {
         app.UseHttpsRedirection();
     }

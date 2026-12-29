@@ -2,6 +2,7 @@
 using CareerPilot.Application.Common.Options;
 using CareerPilot.Application.Interfaces;
 using CareerPilot.Infrastructure.AI;
+using CareerPilot.Infrastructure.FileStorage;
 using CareerPilot.Infrastructure.Identity;
 using CareerPilot.Infrastructure.Persistence;
 using CareerPilot.Infrastructure.Services;
@@ -10,9 +11,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using CareerPilot.Infrastructure.FileStorage;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 namespace CareerPilot.Infrastructure;
 
@@ -26,7 +26,7 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "ConnectionStrings:DefaultConnection is missing. Set it via Visual Studio User Secrets.");
+                "ConnectionStrings:DefaultConnection is missing. Set it via Visual Studio User Secrets or environment variables.");
         }
 
         services.AddDbContext<CareerPilotDbContext>(options =>
@@ -55,16 +55,16 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(jwtOptions.SigningKey) || jwtOptions.SigningKey.Length < 32)
         {
             throw new InvalidOperationException(
-                "Jwt:SigningKey is missing or shorter than 32 characters. Set it via Visual Studio User Secrets.");
+                "Jwt:SigningKey is missing or shorter than 32 characters. Set it via Visual Studio User Secrets or environment variables.");
         }
 
         services
-    .AddAuthentication(options =>
-    {
-        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    })
-    .AddJwtBearer();
+            .AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer();
 
         services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
@@ -97,6 +97,14 @@ public static class DependencyInjection
         {
             services.AddScoped<IAIProvider, DisabledAIProvider>();
         }
+        else if (string.Equals(aiOptions.Provider, "Gemini", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IAIProvider, GeminiAIProvider>(client =>
+            {
+                client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+                client.Timeout = TimeSpan.FromSeconds(aiOptions.TimeoutSeconds);
+            });
+        }
         else
         {
             services.AddHttpClient<IAIProvider, OllamaAIProvider>(client =>
@@ -128,8 +136,6 @@ public static class DependencyInjection
         services.AddScoped<MockInterviewEvaluator>();
         services.AddScoped<IMockInterviewService, MockInterviewService>();
         services.AddScoped<IDashboardService, DashboardService>();
-        services.AddScoped<JobRequirementExtractor>();
-        services.AddScoped<IJobService, JobService>();
 
         return services;
     }

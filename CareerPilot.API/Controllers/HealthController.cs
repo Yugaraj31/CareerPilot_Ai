@@ -45,19 +45,23 @@ public class HealthController : ControllerBase
         [FromBody] AIPingRequestDto request,
         CancellationToken cancellationToken)
     {
+        var activeModel = string.Equals(_aiOptions.Provider, "Gemini", StringComparison.OrdinalIgnoreCase)
+            ? _aiOptions.GeminiModel
+            : _aiOptions.OllamaModel;
+
         try
         {
             var reply = await _aiProvider.GenerateAsync(request.Prompt, cancellationToken);
             return Ok(new AIPingResponseDto(
                 Provider: _aiOptions.Provider,
-                Model: _aiOptions.OllamaModel,
+                Model: activeModel,
                 Response: reply,
                 TimestampUtc: DateTime.UtcNow));
         }
         catch (InvalidOperationException ex)
         {
             return Problem(
-                title: "Local AI Unavailable",
+                title: "AI Service Unavailable",
                 detail: ex.Message,
                 statusCode: StatusCodes.Status503ServiceUnavailable);
         }

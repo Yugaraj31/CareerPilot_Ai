@@ -31,16 +31,19 @@ public sealed class SystemHealthService : ISystemHealthService
         CancellationToken cancellationToken = default)
     {
         var dbStatus = await CheckDatabaseAsync(cancellationToken);
-        var aiStatus = await CheckOllamaAsync(cancellationToken);
-
+        var aiStatus = await CheckAIAsync(cancellationToken);
         var overallStatus = dbStatus == "Connected" ? "Healthy" : "Degraded";
+
+        var modelName = string.Equals(_aiOptions.Provider, "Gemini", StringComparison.OrdinalIgnoreCase)
+            ? _aiOptions.GeminiModel
+            : _aiOptions.OllamaModel;
 
         return new HealthResponseDto(
             Status: overallStatus,
             Service: "CareerPilot.API",
             Environment: environmentName,
             DatabaseStatus: dbStatus,
-            AIProvider: $"{_aiOptions.Provider} ({_aiOptions.OllamaModel})",
+            AIProvider: $"{_aiOptions.Provider} ({modelName})",
             AIStatus: aiStatus,
             TimestampUtc: DateTime.UtcNow);
     }
@@ -59,11 +62,16 @@ public sealed class SystemHealthService : ISystemHealthService
         }
     }
 
-    private async Task<string> CheckOllamaAsync(CancellationToken cancellationToken)
+    private async Task<string> CheckAIAsync(CancellationToken cancellationToken)
     {
         if (string.Equals(_aiOptions.Provider, "Disabled", StringComparison.OrdinalIgnoreCase))
         {
             return "Unavailable";
+        }
+
+        if (string.Equals(_aiOptions.Provider, "Gemini", StringComparison.OrdinalIgnoreCase))
+        {
+            return string.IsNullOrWhiteSpace(_aiOptions.GeminiApiKey) ? "Unavailable" : "Available";
         }
 
         try
