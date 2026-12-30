@@ -18,6 +18,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
-USER $APP_UID
 COPY --from=build /app/publish .
+RUN mkdir -p /app/Storage && chown -R $APP_UID:$APP_UID /app/Storage
+USER $APP_UID
 ENTRYPOINT ["dotnet", "CareerPilot.API.dll"]
