@@ -71,16 +71,48 @@ try
 
     var app = builder.Build();
 
-    using (var scope = app.Services.CreateScope())
+    async Task InitializeDatabaseAsync()
     {
+        using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CareerPilotDbContext>();
         if (db.Database.IsRelational())
         {
             await db.Database.MigrateAsync();
         }
+
+        await IdentitySeeder.SeedRolesAsync(app.Services);
     }
 
-    await IdentitySeeder.SeedRolesAsync(app.Services);
+    if (app.Environment.IsProduction())
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            _ = Task.Run(async () =>
+            {
+                for (var attempt = 1; attempt <= 3; attempt++)
+                {
+                    try
+                    {
+                        await InitializeDatabaseAsync();
+                        Log.Information("Database initialization completed.");
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "Database initialization attempt {Attempt}/3 failed.", attempt);
+                        if (attempt < 3)
+                        {
+                            await Task.Delay(TimeSpan.FromSeconds(5));
+                        }
+                    }
+                }
+            });
+        });
+    }
+    else
+    {
+        await InitializeDatabaseAsync();
+    }
 
     app.UseExceptionHandler();
     app.UseSerilogRequestLogging();
